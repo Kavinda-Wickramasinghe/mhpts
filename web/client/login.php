@@ -1,0 +1,80 @@
+<?php
+
+include '../init.php';
+
+$pdo = dbConnect();
+
+$error = '';
+
+if (isset($_POST['login'])) {
+
+    $email = trim($_POST['email']);
+    $password = $_POST['password'];
+
+    $sql = "SELECT * FROM users WHERE email = :email";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->bindParam(':email', $email, PDO::PARAM_STR);
+    $stmt->execute();
+
+    $customer = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($customer) {
+
+        if (password_verify($password, $customer['password'])) {
+
+            $_SESSION['USER_ID'] = $customer['id'];
+            $_SESSION['USER_NAME'] = $customer['first_name'] ?? '';
+            $_SESSION['USER_EMAIL'] = $customer['email'];
+
+            header("Location: ../booking/search.php");
+            exit();
+
+        } else {
+
+            $error = "Invalid password.";
+
+        }
+
+    } else {
+
+        $error = "No account found with this email address.";
+
+    }
+}
+?>
+
+<form method="POST">
+
+    <h3>Client Login</h3>
+
+    <?php if (!empty($error)) : ?>
+        <div class="alert alert-danger">
+            <?= htmlspecialchars($error) ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <input
+            type="email"
+            name="email"
+            class="form-control"
+            value="<?= isset($email) ? htmlspecialchars($email) : '' ?>"
+            required>
+    </div>
+
+    <div class="mb-3">
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            class="form-control"
+            required>
+    </div>
+
+    <button type="submit" name="login" class="btn btn-primary">
+        Login
+    </button>
+
+</form>
