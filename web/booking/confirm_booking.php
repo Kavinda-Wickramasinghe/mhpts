@@ -4,9 +4,9 @@
 include '../../init.php';
 
 
-$pdo = dbConnect();
-$user_id = $_SESSION['USER_ID'];
-$sql = "SELECT * FROM client WHERE user_id=:user_id";
+$pdo = dbconnect();
+$user_id = $_SESSION['user_id'] ?? null;
+$sql = "SELECT * FROM clients WHERE user_id=:user_id";
 $stmt = $pdo->prepare($sql);
 $stmt->bindParam(':user_id', $user_id);
 $stmt->execute();

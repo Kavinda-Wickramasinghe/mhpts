@@ -27,7 +27,7 @@ $stmt = $conn->prepare("
            s.service_name,
            s.price
     FROM bookings b
-    JOIN clients c ON b.client_id = c.user_id
+    JOIN clients c ON b.client_id = c.id
     JOIN counselors co ON b.counselor_id = co.id
     JOIN services s ON b.service_id = s.id
     WHERE b.id = ? AND b.client_id = ?
@@ -65,7 +65,7 @@ $hash = strtoupper(md5(
 <head>
   <meta charset="utf-8">
   <title>Payment - MHPTS</title>
-  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 
@@ -95,9 +95,9 @@ $hash = strtoupper(md5(
           <form method="post" action="https://sandbox.payhere.lk/pay/checkout" id="payhere-form">
 
             <input type="hidden" name="merchant_id" value="<?= $merchant_id ?>">
-            <input type="hidden" name="return_url" value="http://localhost/mhpts_fixed/web/payment/payment_return.php">
-            <input type="hidden" name="cancel_url" value="http://localhost/mhpts_fixed/web/payment/payment_cancel.php">
-            <input type="hidden" name="notify_url" value="http://localhost/mhpts_fixed/web/payment/payment_notify.php">
+            <input type="hidden" name="return_url" value="<?= base_url('payment/payment_return.php') ?>">
+            <input type="hidden" name="cancel_url" value="<?= base_url('payment/payment_cancel.php') ?>">
+            <input type="hidden" name="notify_url" value="<?= base_url('payment/payment_notify.php') ?>">
 
             <input type="hidden" name="order_id" value="<?= $order_id ?>">
             <input type="hidden" name="items" value="<?= htmlspecialchars($booking['service_name']) ?>">

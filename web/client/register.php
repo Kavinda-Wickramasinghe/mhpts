@@ -91,32 +91,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $conn = dbconnect();
                 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-                // Insert into users table
-                $sql_user = "INSERT INTO users (email, password, user_role, role_id) 
-                             VALUES (:email, :password, :user_role, :role_id)";
+                // Insert into users table (matches mhpts_fixed.sql schema)
+                $sql_user = "INSERT INTO users (first_name, last_name, email, password, role_id) 
+                             VALUES (:firstname, :lastname, :email, :password, :role_id)";
 
                 $stmt_user = $conn->prepare($sql_user);
                 $stmt_user->execute([
+                    ':firstname'  => $firstname,
+                    ':lastname'   => $lastname,
                     ':email'      => $email,
                     ':password'   => $hashed_password,
-                    ':user_role'  => 'client',
                     ':role_id'    => 4
                 ]);
 
-                $userid = $conn->lastInsertId();
+                $user_id = $conn->lastInsertId();
 
-                // Insert into clients table (NO password duplication)
+                // Insert into clients table (user_id FK)
                 $sql_client = "INSERT INTO clients 
-                    (userid, title, first_name, last_name, address, district, nic, telephone, mobile, gender) 
+                    (user_id, title, address, district, nic, telephone, mobile, gender) 
                     VALUES 
-                    (:userid, :title, :firstname, :lastname, :address, :district, :nic, :telephone, :mobile, :gender)";
+                    (:user_id, :title, :address, :district, :nic, :telephone, :mobile, :gender)";
 
                 $stmt_client = $conn->prepare($sql_client);
                 $stmt_client->execute([
-                    ':userid'    => $userid,
+                    ':user_id'   => $user_id,
                     ':title'     => $title,
-                    ':firstname' => $firstname,
-                    ':lastname'  => $lastname,
                     ':address'   => $address,
                     ':district'  => $district,
                     ':nic'       => $nic,
@@ -138,48 +137,50 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 ?>
 
-<section id="contact" class="contact section" style="margin-top: 100px;">
-    <div class="container position-relative" data-aos="fade-up" data-aos-delay="100">
-        <div class="row gy-4">
+<section class="py-5 bg-light">
 
-            <!-- Left Info -->
-            <div class="col-lg-5">
-                <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="200">
-                    <i class="bi bi-people flex-shrink-0"></i>
-                    <div>
-                        <h3>Client Registration</h3>
-                        <p>Create your counselling account here.</p>
-                    </div>
-                </div>
-                <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
-                    <i class="bi bi-shield-lock flex-shrink-0"></i>
-                    <div>
-                        <h3>Secure System</h3>
-                        <p>Your personal details are securely stored.</p>
-                    </div>
-                </div>
-            </div>
+    <div class="container">
 
-            <!-- Registration Form -->
-            <div class="col-lg-7">
-                <h1>Register As a Client</h1>
+        <div class="row justify-content-center">
 
-                <?php if (!empty($error['general'])): ?>
-                    <div class="alert alert-danger"><?= htmlspecialchars($error['general']) ?></div>
-                <?php endif; ?>
+            <div class="col-lg-10">
 
-                <form action="<?= htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="post" class="php-email-form">
-                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                <div class="card shadow-lg border-0">
 
-                    <div class="row gy-4">
+                    <div class="card-body p-4 p-lg-5">
+
+                        <div class="row">
+
+                            <div class="col-lg-5 d-none d-lg-block">
+                                <h3 class="mb-3">Client Registration</h3>
+                                <p class="text-muted">Create your counselling account here. Your personal details are securely stored.</p>
+                                <ul class="list-unstyled mt-4">
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> Secure storage</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> Ready to book sessions</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i> Progress tracking</li>
+                                </ul>
+                            </div>
+
+                            <div class="col-lg-7">
+
+                                <h2 class="mb-3 d-lg-none">Register As a Client</h2>
+
+                                <?php if (!empty($error['general'])): ?>
+                                    <div class="alert alert-danger"><?= htmlspecialchars($error['general']) ?></div>
+                                <?php endif; ?>
+
+                                <form action="<?= htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="post" class="php-email-form">
+                                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+
+                                    <div class="row gy-3">
                         <!-- Title -->
                         <div class="col-md-4">
                             <select name="title" class="form-control" required>
                                 <option value="">-- Title --</option>
-                                <option value="Mr" <?= $old['title']=='Mr' ? 'selected' : '' ?>>Mr</option>
-                                <option value="Mrs" <?= $old['title']=='Mrs' ? 'selected' : '' ?>>Mrs</option>
-                                <option value="Miss" <?= $old['title']=='Miss' ? 'selected' : '' ?>>Miss</option>
-                                <option value="Dr" <?= $old['title']=='Dr' ? 'selected' : '' ?>>Dr</option>
+                                <option value="Mr" <?= (isset($old['title']) && $old['title']=='Mr') ? 'selected' : '' ?>>Mr</option>
+                                <option value="Mrs" <?= (isset($old['title']) && $old['title']=='Mrs') ? 'selected' : '' ?>>Mrs</option>
+                                <option value="Miss" <?= (isset($old['title']) && $old['title']=='Miss') ? 'selected' : '' ?>>Miss</option>
+                                <option value="Dr" <?= (isset($old['title']) && $old['title']=='Dr') ? 'selected' : '' ?>>Dr</option>
                             </select>
                             <span style="color:red;"><?= $error['title'] ?? '' ?></span>
                         </div>
@@ -208,11 +209,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <div class="col-md-6">
                             <select name="district" class="form-control" required>
                                 <option value="">-- Select District --</option>
-                                <option value="Colombo" <?= $old['district']=='Colombo' ? 'selected' : '' ?>>Colombo</option>
-                                <option value="Gampaha" <?= $old['district']=='Gampaha' ? 'selected' : '' ?>>Gampaha</option>
-                                <option value="Kalutara" <?= $old['district']=='Kalutara' ? 'selected' : '' ?>>Kalutara</option>
-                                <option value="Kandy" <?= $old['district']=='Kandy' ? 'selected' : '' ?>>Kandy</option>
-                                <option value="Galle" <?= $old['district']=='Galle' ? 'selected' : '' ?>>Galle</option>
+                                <option value="Colombo" <?= (isset($old['district']) && $old['district']=='Colombo') ? 'selected' : '' ?>>Colombo</option>
+                                <option value="Gampaha" <?= (isset($old['district']) && $old['district']=='Gampaha') ? 'selected' : '' ?>>Gampaha</option>
+                                <option value="Kalutara" <?= (isset($old['district']) && $old['district']=='Kalutara') ? 'selected' : '' ?>>Kalutara</option>
+                                <option value="Kandy" <?= (isset($old['district']) && $old['district']=='Kandy') ? 'selected' : '' ?>>Kandy</option>
+                                <option value="Galle" <?= (isset($old['district']) && $old['district']=='Galle') ? 'selected' : '' ?>>Galle</option>
                             </select>
                             <span style="color:red;"><?= $error['district'] ?? '' ?></span>
                         </div>
@@ -249,8 +250,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <div class="col-md-6">
                             <select name="gender" class="form-control" required>
                                 <option value="">-- Select Gender --</option>
-                                <option value="Male" <?= $old['gender']=='Male' ? 'selected' : '' ?>>Male</option>
-                                <option value="Female" <?= $old['gender']=='Female' ? 'selected' : '' ?>>Female</option>
+                                <option value="Male" <?= (isset($old['gender']) && $old['gender']=='Male') ? 'selected' : '' ?>>Male</option>
+                                <option value="Female" <?= (isset($old['gender']) && $old['gender']=='Female') ? 'selected' : '' ?>>Female</option>
                             </select>
                             <span style="color:red;"><?= $error['gender'] ?? '' ?></span>
                         </div>
@@ -267,18 +268,30 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <span style="color:red;"><?= $error['confirmpassword'] ?? '' ?></span>
                         </div>
 
-                        <!-- Submit -->
-                        <div class="col-12 text-center">
-                            <button type="submit">Register Now</button>
+                                    <!-- Submit -->
+                                    <div class="col-12 text-center mt-3">
+                                        <button type="submit" class="btn btn-primary btn-lg">Register Now</button>
+                                    </div>
+
+                                </form>
+
+                            </div>
+
                         </div>
+
                     </div>
-                </form>
+
+                </div>
+
             </div>
+
         </div>
+
     </div>
+
 </section>
 
 <?php
 $content = ob_get_clean();
-include 'layout.php';
+include '../layout.php';
 ?>

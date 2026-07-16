@@ -7,6 +7,17 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Normalize older session keys to the current naming convention
+if (isset($_SESSION['USER_ID']) && !isset($_SESSION['user_id'])) {
+    $_SESSION['user_id'] = $_SESSION['USER_ID'];
+}
+if (isset($_SESSION['USER_NAME']) && !isset($_SESSION['first_name'])) {
+    $_SESSION['first_name'] = $_SESSION['USER_NAME'];
+}
+if (isset($_SESSION['USER_EMAIL']) && !isset($_SESSION['email'])) {
+    $_SESSION['email'] = $_SESSION['USER_EMAIL'];
+}
+
 include_once 'config.php';
 include_once 'function.php';
 

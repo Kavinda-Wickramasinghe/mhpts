@@ -3,6 +3,9 @@
  * layout.php - Public Layout for MHPTS
  * Main layout used across public pages
  */
+if (session_status() === PHP_SESSION_NONE) {
+  session_start();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,21 +17,21 @@
   <meta name="keywords" content="mental health, counseling, therapy, progress tracking, Sri Lanka">
 
   <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="/assets/img/favicon.png" rel="icon">
+  <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
-  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
 
   <!-- Main CSS -->
-  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="/assets/css/main.css" rel="stylesheet">
 
 </head>
 
@@ -38,29 +41,29 @@
   <header id="header" class="header d-flex align-items-center fixed-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
-      <a href="index.php" class="logo d-flex align-items-center">
+      <a href="/index.php" class="logo d-flex align-items-center">
         <h1 class="sitename">MHPTS</h1>
       </a>
 
       <nav id="navmenu" class="navmenu">
         <ul>
-          <li><a href="index.php" class="active">Home</a></li>
-          <li><a href="about.php">About</a></li>
-          <li><a href="services.php">Services</a></li>
+          <li><a href="/index.php" class="active">Home</a></li>
+          <li><a href="/about.php">About</a></li>
+          <li><a href="/services.php">Services</a></li>
           <li><a href="#">Counselors</a></li>
-          <li><a href="resources.php">Resources</a></li>
-          <li><a href="contact.php">Contact</a></li>
+          <li><a href="/resources.php">Resources</a></li>
+          <li><a href="/contact.php">Contact</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
 
       <div class="d-flex align-items-center gap-2">
         <?php if (isset($_SESSION['user_id'])): ?>
-          <a href="dashboard.php" class="btn btn-primary">Dashboard</a>
-          <a href="logout.php" class="btn btn-outline-danger">Logout</a>
+          <a href="/dashboard.php" class="btn btn-primary">Dashboard</a>
+          <a href="/logout.php" class="btn btn-outline-danger">Logout</a>
         <?php else: ?>
-          <a href="login.php" class="btn btn-outline-light">Login</a>
-          <a href="client/register.php" class="btn btn-primary">Register</a>
+          <a href="/login.php" class="btn btn-outline-light">Login</a>
+          <a href="/client/register.php" class="btn btn-primary">Register</a>
         <?php endif; ?>
       </div>
 
@@ -68,7 +71,7 @@
   </header>
 
   <!-- Main Content -->
-  <main>
+  <main <?php if (basename($_SERVER['PHP_SELF']) === 'dashboard.php') echo 'class="main-content"'; ?>>
     <?= $content ?? '' ?>
   </main>
 
@@ -131,7 +134,7 @@
   </footer>
 
   <!-- Scroll Top -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center">
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center">
     <i class="bi bi-arrow-up-short"></i>
   </a>
 
@@ -139,13 +142,37 @@
   <div id="preloader"></div>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/vendor/aos/aos.js"></script>
+  <script src="/assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="/assets/vendor/swiper/swiper-bundle.min.js"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="/assets/js/main.js"></script>
+
+  <script>
+    (function(){
+      function updateHeaderHeight(){
+        var header = document.getElementById('header');
+        if(!header) return;
+        var h = Math.ceil(header.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--header-height', h + 'px');
+      }
+      updateHeaderHeight();
+      window.addEventListener('resize', updateHeaderHeight);
+
+      function checkScrolled(){
+        var threshold = 10;
+        if(window.scrollY > threshold){
+          document.body.classList.add('scrolled');
+        } else {
+          document.body.classList.remove('scrolled');
+        }
+      }
+      checkScrolled();
+      window.addEventListener('scroll', checkScrolled);
+    })();
+  </script>
 
 </body>
 </html>

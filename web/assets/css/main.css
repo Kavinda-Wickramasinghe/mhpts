@@ -18,18 +18,18 @@
 }
 
 /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
-:root { 
+:root {
   --background-color: #ffffff; /* Background color for the entire website, including individual sections */
-  --default-color: #2b180d; /* Default color used for the majority of the text content across the entire website */
-  --heading-color: #1b2f45; /* Color for headings, subheadings and title throughout the website */
-  --accent-color: #56b8e6; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
-  --surface-color: #ffffff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
-  --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
+  --default-color: #333333; /* Neutral body text for readability */
+  --heading-color: #17283b; /* Strong heading color */
+  --accent-color: #ffffff; /* Primary accent (buttons, links) — fixed from white */
+  --surface-color: #ffffff; /* Surface/background for cards and panels */
+  --contrast-color: #ffffff; /* Contrast color for text on accent backgrounds */
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
 :root {
-  --nav-color: rgba(255, 255, 255, 0.6);  /* The default color of the main navmenu links */
+  --nav-color: #ffffff;  /* The default color of the main navmenu links */
   --nav-hover-color: #ffffff; /* Applied to main navmenu links when they are hovered over or active */
   --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
   --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
@@ -143,13 +143,33 @@ h6 {
 # Global Header
 --------------------------------------------------------------*/
 .header {
-  --background-color: rgba(255, 255, 255, 0);
+  --background-color: #17283b;
   --heading-color: #ffffff;
   color: var(--default-color);
   background-color: var(--background-color);
   padding: 15px 0;
   transition: all 0.5s;
   z-index: 997;
+}
+
+/* Prevent fixed header from overlapping page content.
+   Set a CSS variable for header height and apply padding to the main element. */
+.header {
+  --header-height: 72px;
+}
+
+/* Apply top padding to main when header is present. Adjust for mobile if needed. */
+header.header + main {
+  padding-top: var(--header-height, 72px);
+}
+
+@media (max-width: 767px) {
+  .header {
+    --header-height: 110px;
+  }
+  header.header + main {
+    padding-top: var(--header-height);
+  }
 }
 
 .header .logo {
@@ -414,6 +434,28 @@ h6 {
     display: block;
   }
 }
+
+/* Dashboard specific layout tweaks */
+.main-content {
+  background: var(--accent-color, #ffffff);
+  color: var(--contrast-color, #ffffff);
+}
+
+.main-content .navbar {
+  background: #ffffff !important;
+  border-bottom-left-radius: 0.25rem;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.main-content .p-4 {
+  padding-top: 2rem;
+}
+
+/* Ensure cards and text contrast properly on dashboard */
+.main-content .card {
+  color: inherit;
+}
+
 
 /*--------------------------------------------------------------
 # Global Footer

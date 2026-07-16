@@ -1,0 +1,150 @@
+MHPTS Local Setup
+=================
+
+This repository contains a PHP/MySQL application with two separate entry points:
+
+- Public site: `web/`
+- Admin/system site: `system/`
+
+The easiest way to run it locally is with PHP's built-in web server on two ports.
+
+Requirements
+------------
+
+- PHP 8.0 or newer
+- MySQL or MariaDB
+- PHP extensions: `pdo_mysql` and `mysqli`
+
+If you are using XAMPP, WAMP, MAMP, Laragon, or a similar stack, make sure PHP and MySQL are running before starting the app.
+
+Project Database
+----------------
+
+The application expects a database named `mhpts_fixed`.
+
+Default database settings are defined in [config.php](config.php):
+
+- Host: `localhost`
+- User: `root`
+- Password: empty
+- Database: `mhpts_fixed`
+
+If your local MySQL setup uses different credentials, update [config.php](config.php) before starting the app.
+
+Import the Database
+-------------------
+
+From the project root, run:
+
+```bash
+php import_sql.php
+```
+
+This script will:
+
+- create the `mhpts_fixed` database if it does not exist
+- load the schema and seed data from `mhpts_fixed.sql`
+
+If the import fails with a connection error, check that MySQL is running and that the credentials in [config.php](config.php) match your local setup.
+
+Run the Application
+-------------------
+
+Start the public site on port `8000`:
+
+```bash
+php -S 127.0.0.1:8000 -t web
+```
+
+Start the admin site on port `8001` in a second terminal:
+
+```bash
+php -S 127.0.0.1:8001 -t system
+```
+
+Then open these URLs in your browser:
+
+- Public site: http://127.0.0.1:8000/
+- Admin login: http://127.0.0.1:8001/login.php
+
+If you prefer to use different ports, set these environment variables before starting PHP:
+
+- `DEV_WEB_PORT`
+- `DEV_SYS_PORT`
+
+Example:
+
+```bash
+export DEV_WEB_PORT=8080
+export DEV_SYS_PORT=8081
+php -S 127.0.0.1:8080 -t web
+php -S 127.0.0.1:8081 -t system
+```
+
+Login Accounts
+--------------
+
+Admin demo login:
+
+- Email: `admin@mhpts.com`
+- Password: `AdminPass123`
+
+If the admin account is missing or the password has changed, you can reset or create it with:
+
+```bash
+php system_backup/seed_admin.php
+```
+
+You can also use `system_backup/test_login_cli.php` to verify credentials from the command line:
+
+```bash
+php system_backup/test_login_cli.php admin@mhpts.com AdminPass123
+```
+
+What to Open First
+------------------
+
+If you want to check that everything is working in order, use this sequence:
+
+1. Start MySQL.
+2. Import the database with `php import_sql.php`.
+3. Start the web server for `web/`.
+4. Start the web server for `system/`.
+5. Open the public homepage.
+6. Log in to the admin panel.
+
+Troubleshooting
+---------------
+
+- `ERR_CONNECTION_REFUSED` usually means the PHP server is not running on the port you opened.
+- If the public site does not load, confirm that port `8000` is free and that the `php -S` command is still running.
+- If the admin panel does not load, confirm that port `8001` is free.
+- If you see a database connection error, check MySQL, the database name, and the credentials in [config.php](config.php).
+- If pages still redirect to the wrong host, make sure you are opening the site using the same host and port that the PHP server is listening on.
+
+Project Layout
+--------------
+
+- `web/` - public pages for clients, counselors, payments, and marketing pages
+- `system/` - admin dashboard and management pages
+- `system_backup/` - backup/admin utility scripts and legacy files
+- `mhpts_fixed.sql` - schema and seed data
+- `config.php` - database and URL configuration
+- `function.php` - shared helper functions
+
+Notes
+-----
+
+- The public layout uses root-relative paths, so the PHP server must be started from the project root with `-t web`.
+- The admin area uses a separate server root with `-t system`.
+- Payment callbacks and redirects are configured through the URL helpers in [config.php](config.php).
+MHPTS local development
+
+Run the public site and admin site on separate PHP built-in servers:
+
+```bash
+php -S 127.0.0.1:8000 -t web
+php -S 127.0.0.1:8001 -t system
+```
+
+If you prefer custom ports, set `DEV_WEB_PORT` and `DEV_SYS_PORT` before starting the app.

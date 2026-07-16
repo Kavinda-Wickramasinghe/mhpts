@@ -1,232 +1,150 @@
 <?php
-/**
- * coun_register.php - Counselor Registration
- */
-
-include '../init.php';
+ob_start();
+include __DIR__ . '/../../init.php';
 
 $error = [];
+$old = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // Extract and clean data
-    $title       = data_clean($_POST['title'] ?? '');
-    $firstname   = data_clean($_POST['firstname'] ?? '');
-    $lastname    = data_clean($_POST['lastname'] ?? '');
-    $address     = data_clean($_POST['address'] ?? '');
-    $email       = data_clean($_POST['email'] ?? '');
-    $nic         = data_clean($_POST['nic'] ?? '');
-    $telephone   = data_clean($_POST['telephone'] ?? '');
-    $mobile      = data_clean($_POST['mobile'] ?? '');
-    $dob         = data_clean($_POST['dob'] ?? '');
-    $gender      = data_clean($_POST['gender'] ?? '');
-    $password    = $_POST['password'] ?? '';
+    $title     = data_clean($_POST['title'] ?? '');
+    $firstname = data_clean($_POST['firstname'] ?? '');
+    $lastname  = data_clean($_POST['lastname'] ?? '');
+    $email     = filter_var(data_clean($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
+    $nic       = data_clean($_POST['nic'] ?? '');
+    $mobile    = data_clean($_POST['mobile'] ?? '');
+    $gender    = data_clean($_POST['gender'] ?? '');
+    $password  = $_POST['password'] ?? '';
     $confirmpassword = $_POST['confirmpassword'] ?? '';
 
-    // Validation
-    if (empty($title)) $error['title'] = "Title is required";
-    if (empty($firstname)) $error['firstname'] = "First name is required";
-    if (empty($lastname)) $error['lastname'] = "Last name is required";
-    if (empty($address)) $error['address'] = "Address is required";
-    if (empty($email)) $error['email'] = "Email is required";
-    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $error['email'] = "Invalid email format";
-    if (empty($nic)) $error['nic'] = "NIC is required";
-    if (empty($mobile)) $error['mobile'] = "Mobile number is required";
-    if (empty($dob)) $error['dob'] = "Date of birth is required";
-    if (empty($gender)) $error['gender'] = "Gender is required";
+    $old = compact('title','firstname','lastname','email','nic','mobile','gender');
 
-    if (empty($password)) {
-        $error['password'] = "Password is required";
-    } elseif (strlen($password) < 8) {
-        $error['password'] = "Password must be at least 8 characters";
-    }
+    if (empty($firstname)) $error['firstname'] = 'First name is required';
+    if (empty($lastname)) $error['lastname'] = 'Last name is required';
+    if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) $error['email'] = 'Valid email is required';
+    if (empty($nic)) $error['nic'] = 'NIC is required';
+    if (empty($mobile)) $error['mobile'] = 'Mobile number is required';
+    if (empty($password) || strlen($password) < 8) $error['password'] = 'Password (min 8 chars)';
+    if ($password !== $confirmpassword) $error['confirmpassword'] = 'Passwords do not match';
 
-    if (empty($confirmpassword)) {
-        $error['confirmpassword'] = "Confirm password is required";
-    } elseif ($password !== $confirmpassword) {
-        $error['confirmpassword'] = "Passwords do not match";
-    }
-
-    // Profile Picture Upload
-    $profile_picture = '';
+    // profile picture optional here
+    $profile_picture = null;
     if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === 0) {
-        $file = $_FILES['profile_picture'];
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png'];
-
-        if (in_array($ext, $allowed)) {
-            if ($file['size'] <= 2097152) { // 2MB
-                $new_file_name = uniqid('coun_', true) . '.' . $ext;
-                $destination = '../assets/img/uploads/' . $new_file_name;
-
-                if (move_uploaded_file($file['tmp_name'], $destination)) {
-                    $profile_picture = $new_file_name;
-                } else {
-                    $error['profile_picture'] = "Failed to upload profile picture.";
-                }
-            } else {
-                $error['profile_picture'] = "File size must be less than 2MB.";
+        $ext = strtolower(pathinfo($_FILES['profile_picture']['name'], PATHINFO_EXTENSION));
+        if (in_array($ext, ['jpg','jpeg','png'])) {
+            $dest = __DIR__ . '/../assets/img/uploads/';
+            if (!is_dir($dest)) mkdir($dest, 0755, true);
+            $fn = uniqid('coun_') . '.' . $ext;
+            if (move_uploaded_file($_FILES['profile_picture']['tmp_name'], $dest . $fn)) {
+                $profile_picture = $fn;
             }
-        } else {
-            $error['profile_picture'] = "Only JPG, JPEG & PNG files are allowed.";
         }
-    } else {
-        $error['profile_picture'] = "Profile picture is required.";
     }
 
-    // Insert if no errors
     if (empty($error)) {
         try {
             $conn = dbconnect();
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            $hashed = password_hash($password, PASSWORD_DEFAULT);
 
-            // Insert into users table
-            $stmt = $conn->prepare("INSERT INTO users (first_name, last_name, email, password, role_id) VALUES (?, ?, ?, ?, 2)");
-            $stmt->execute([$firstname, $lastname, $email, $hashed_password]);
-
+            $stmt = $conn->prepare("INSERT INTO users (first_name, last_name, email, password, role_id, profile_picture) VALUES (?, ?, ?, ?, 2, ?)");
+            $stmt->execute([$firstname, $lastname, $email, $hashed, $profile_picture]);
             $user_id = $conn->lastInsertId();
 
-            // Insert into counselors table
-            $stmt = $conn->prepare("
-                INSERT INTO counselors 
-                (user_id, title, first_name, last_name, Address, email, nic, telephone, mobile, gender, password, profile_picture)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ");
+            $stmt = $conn->prepare("INSERT INTO counselors (user_id, title, gender, nic, mobile, status) VALUES (?, ?, ?, ?, ?, 'Active')");
+            $stmt->execute([$user_id, $title, $gender, $nic, $mobile]);
 
-            $stmt->execute([
-                $user_id,
-                $title,
-                $firstname,
-                $lastname,
-                $address,
-                $email,
-                $nic,
-                $telephone,
-                $mobile,
-                $gender,
-                $hashed_password,
-                $profile_picture
-            ]);
-
-            $_SESSION['flash'] = ['message' => 'Registration successful! Please login.', 'type' => 'success'];
-            header("Location: register_success.php");
+            $_SESSION['flash'] = ['message' => 'Registration successful. Please login.', 'type' => 'success'];
+            header('Location: register_success.php');
             exit;
-
         } catch (PDOException $e) {
-            $error['general'] = "Registration failed. Please try again.";
+            error_log($e->getMessage());
+            $error['general'] = 'Registration failed. Try again.';
         }
     }
 }
 ?>
 
-<section id="contact" class="contact section" style="margin-top: 100px;">
-  <div class="container" data-aos="fade-up">
-    <div class="row gy-4">
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="row">
+                            <div class="col-lg-5 d-none d-lg-block">
+                                <h3 class="mb-3">Counselor Registration</h3>
+                                <p class="text-muted">Join our network of professional counselors.</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <?php if (!empty($error['general'])): ?>
+                                    <div class="alert alert-danger"><?= e($error['general']) ?></div>
+                                <?php endif; ?>
 
-      <div class="col-lg-5">
-        <div class="info-item">
-          <i class="bi bi-person-plus"></i>
-          <div>
-            <h3>Counselor Registration</h3>
-            <p>Join our network of professional mental health counselors.</p>
-          </div>
+                                <form method="post" enctype="multipart/form-data">
+                                    <div class="row gy-3">
+                                        <div class="col-md-4">
+                                            <select name="title" class="form-control">
+                                                <option value="">Title</option>
+                                                <option value="Mr" <?= (isset($old['title']) && $old['title']=='Mr')?'selected':'' ?>>Mr</option>
+                                                <option value="Mrs" <?= (isset($old['title']) && $old['title']=='Mrs')?'selected':'' ?>>Mrs</option>
+                                                <option value="Dr" <?= (isset($old['title']) && $old['title']=='Dr')?'selected':'' ?>>Dr</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <input type="text" name="firstname" class="form-control" placeholder="First Name" value="<?= e($old['firstname'] ?? '') ?>">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <input type="text" name="lastname" class="form-control" placeholder="Last Name" value="<?= e($old['lastname'] ?? '') ?>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="email" name="email" class="form-control" placeholder="Email" value="<?= e($old['email'] ?? '') ?>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="text" name="nic" class="form-control" placeholder="NIC" value="<?= e($old['nic'] ?? '') ?>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="text" name="mobile" class="form-control" placeholder="Mobile" value="<?= e($old['mobile'] ?? '') ?>">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <select name="gender" class="form-control">
+                                                <option value="">Gender</option>
+                                                <option value="Male" <?= (isset($old['gender']) && $old['gender']=='Male')?'selected':'' ?>>Male</option>
+                                                <option value="Female" <?= (isset($old['gender']) && $old['gender']=='Female')?'selected':'' ?>>Female</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="password" name="password" class="form-control" placeholder="Password">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="password" name="confirmpassword" class="form-control" placeholder="Confirm Password">
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label>Profile Picture (optional)</label>
+                                            <input type="file" name="profile_picture" class="form-control">
+                                        </div>
+
+                                        <div class="col-12 text-center mt-3">
+                                            <button type="submit" class="btn btn-primary btn-lg">Register as Counselor</button>
+                                        </div>
+
+                                    </div>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-
-      <div class="col-lg-7">
-        <h2 class="mb-4">Register as a Counselor</h2>
-
-        <?php if (!empty($error['general'])): ?>
-          <div class="alert alert-danger"><?= $error['general'] ?></div>
-        <?php endif; ?>
-
-        <form method="POST" enctype="multipart/form-data" class="php-email-form">
-          <div class="row gy-4">
-
-            <div class="col-md-4">
-              <select name="title" class="form-control">
-                <option value="">Title</option>
-                <option value="Mr" <?= $title=='Mr'?'selected':'' ?>>Mr</option>
-                <option value="Mrs" <?= $title=='Mrs'?'selected':'' ?>>Mrs</option>
-                <option value="Dr" <?= $title=='Dr'?'selected':'' ?>>Dr</option>
-              </select>
-              <span class="text-danger"><?= $error['title'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-4">
-              <input type="text" name="firstname" class="form-control" placeholder="First Name" value="<?= e($firstname ?? '') ?>">
-              <span class="text-danger"><?= $error['firstname'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-4">
-              <input type="text" name="lastname" class="form-control" placeholder="Last Name" value="<?= e($lastname ?? '') ?>">
-              <span class="text-danger"><?= $error['lastname'] ?? '' ?></span>
-            </div>
-
-            <div class="col-12">
-              <textarea name="address" class="form-control" rows="3" placeholder="Address"><?= e($address ?? '') ?></textarea>
-              <span class="text-danger"><?= $error['address'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="email" name="email" class="form-control" placeholder="Email" value="<?= e($email ?? '') ?>">
-              <span class="text-danger"><?= $error['email'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="text" name="nic" class="form-control" placeholder="NIC Number" value="<?= e($nic ?? '') ?>">
-              <span class="text-danger"><?= $error['nic'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="text" name="telephone" class="form-control" placeholder="Telephone" value="<?= e($telephone ?? '') ?>">
-              <span class="text-danger"><?= $error['telephone'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="text" name="mobile" class="form-control" placeholder="Mobile Number" value="<?= e($mobile ?? '') ?>">
-              <span class="text-danger"><?= $error['mobile'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="date" name="dob" class="form-control" value="<?= e($dob ?? '') ?>">
-              <span class="text-danger"><?= $error['dob'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <select name="gender" class="form-control">
-                <option value="">Gender</option>
-                <option value="Male" <?= $gender=='Male'?'selected':'' ?>>Male</option>
-                <option value="Female" <?= $gender=='Female'?'selected':'' ?>>Female</option>
-              </select>
-              <span class="text-danger"><?= $error['gender'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="password" name="password" class="form-control" placeholder="Password">
-              <span class="text-danger"><?= $error['password'] ?? '' ?></span>
-            </div>
-
-            <div class="col-md-6">
-              <input type="password" name="confirmpassword" class="form-control" placeholder="Confirm Password">
-              <span class="text-danger"><?= $error['confirmpassword'] ?? '' ?></span>
-            </div>
-
-            <div class="col-12">
-              <label>Profile Picture</label>
-              <input type="file" name="profile_picture" class="form-control">
-              <span class="text-danger"><?= $error['profile_picture'] ?? '' ?></span>
-            </div>
-
-            <div class="col-12 text-center">
-              <button type="submit" class="btn btn-primary btn-lg">Register as Counselor</button>
-            </div>
-
-          </div>
-        </form>
-      </div>
     </div>
-  </div>
 </section>
 
 <?php

@@ -50,7 +50,7 @@ include '../../init.php';
                 <td><?= $row['title'] ?> <?= $row['first_name'] ?> <?= $row['last_name'] ?></td>
                 <td><?= $row['email'] ?></td>
                 <td><?= $row['mobile'] ?></td>
-                <td><img src="../../web/assets/img/uploads/<?= $row['profile_picture'] ?>" alt="profile_picture" width="50"> </td>
+                <td><img src="/assets/img/uploads/<?= $row['profile_picture'] ?>" alt="profile_picture" width="50"> </td>
               </tr>
               <tr>
               

@@ -27,7 +27,7 @@ if ($booking_id > 0) {
 <head>
   <meta charset="utf-8">
   <title>Payment Successful - MHPTS</title>
-  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 <div class="container py-5">

@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="<?= SYS_URL ?>assest/plugins/jqvmap/jqvmap.min.css">
   <!-- Theme style -->
   <link rel="stylesheet" href="<?= SYS_URL ?>assest/dist/css/adminlte.min.css">
+  <!-- Custom Admin Theme -->
+  <link rel="stylesheet" href="<?= SYS_URL ?>assest/css/admin-theme.css">
   <!-- overlayScrollbars -->
   <link rel="stylesheet" href="<?= SYS_URL ?>assest/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
   <!-- Daterange picker -->
@@ -225,34 +227,39 @@
 
         $role_id = $stmt->fetchColumn();
 
-        // 🔹 Load allowed modules for this role
-        $sql = "
-SELECT m.*
-FROM modules m
-JOIN role_permissions rp ON rp.module_id = m.id
-WHERE rp.role_id = ?
-ORDER BY m.module_index ASC
-";
+        // 🔹 Load allowed modules for this role (guarded)
+        $modules = [];
+        try {
+          $sql = "
+    SELECT m.*
+    FROM modules m
+    JOIN role_permissions rp ON rp.module_id = m.id
+    WHERE rp.role_id = ?
+    ORDER BY m.module_index ASC
+    ";
 
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([$role_id]);
-        $modules = $stmt->fetchAll(PDO::FETCH_ASSOC);
+          $stmt = $conn->prepare($sql);
+          $stmt->execute([$role_id]);
+          $modules = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $ex) {
+          // Modules table or permissions not present in DB — fall back to empty menu
+          $modules = [];
+        }
 
         // 🔹 Build tree
         $tree = [];
 
         foreach ($modules as $m) {
-
-            if ($m['parent_id'] == NULL) {
-                $tree[$m['id']] = $m;
-                $tree[$m['id']]['children'] = [];
-            }
+          if (empty($m['parent_id'])) {
+            $tree[$m['id']] = $m;
+            $tree[$m['id']]['children'] = [];
+          }
         }
 
         foreach ($modules as $m) {
-            if ($m['parent_id'] != NULL && isset($tree[$m['parent_id']])) {
-                $tree[$m['parent_id']]['children'][] = $m;
-            }
+          if (!empty($m['parent_id']) && isset($tree[$m['parent_id']])) {
+            $tree[$m['parent_id']]['children'][] = $m;
+          }
         }
 
         ?>

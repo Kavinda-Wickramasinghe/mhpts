@@ -10,7 +10,7 @@ include '../init.php';
 
     <div class="row gy-4" data-aos="fade-up" data-aos-delay="100">
       <div class="col-lg-5">
-        <img src="assets/img/about.jpg" class="img-fluid" alt="Mental Health Support">
+        <img src="/assets/img/about.jpg" class="img-fluid" alt="Mental Health Support">
       </div>
 
       <div class="col-lg-7" data-aos="fade-up" data-aos-delay="200">

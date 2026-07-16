@@ -25,13 +25,19 @@ function e($value) {
  * Database Connection (using PDO)
  */
 function dbconnect() {
-    $servername = "localhost";
-    $dbname     = "mhpts_fixed";      // Make sure this matches your actual DB name
-    $username   = "root";
-    $password   = "";
-    $charset    = "utf8mb4";
+    // Use configuration constants from config.php
+    $servername = defined('DB_HOST') ? DB_HOST : '127.0.0.1';
+    $dbname     = defined('DB_NAME') ? DB_NAME : 'mhpts_fixed';
+    $username   = defined('DB_USER') ? DB_USER : 'root';
+    $password   = defined('DB_PASS') ? DB_PASS : '';
+    $charset    = 'utf8mb4';
 
-    $dsn = "mysql:host=$servername;dbname=$dbname;charset=$charset";
+    // Prefer TCP/IP by using 127.0.0.1 when DB_HOST is localhost
+    if ($servername === 'localhost') {
+        $servername = '127.0.0.1';
+    }
+
+    $dsn = "mysql:host={$servername};dbname={$dbname};charset={$charset}";
 
     try {
         $pdo = new PDO($dsn, $username, $password);
@@ -40,6 +46,13 @@ function dbconnect() {
         return $pdo;
     } catch (PDOException $e) {
         die("Database Connection Failed: " . $e->getMessage());
+    }
+}
+
+// Backwards-compatible alias (some files use camelCase)
+if (!function_exists('dbConnect')) {
+    function dbConnect() {
+        return dbconnect();
     }
 }
 

@@ -8,7 +8,7 @@ include '../init.php';
 
   <!-- ======= Hero Section ======= -->
   <section id="hero" class="hero section dark-background">
-    <img src="assets/img/hero-bg.jpg" alt="Mental Health Support" data-aos="fade-in">
+    <img src="/assets/img/hero-bg.jpg" alt="Mental Health Support" data-aos="fade-in">
 
     <div class="container">
       <div class="row justify-content-center text-center">
@@ -32,7 +32,7 @@ include '../init.php';
     <div class="container">
       <div class="row g-0">
         <div class="col-xl-5 img-bg" data-aos="fade-up" data-aos-delay="100">
-          <img src="assets/img/pic1.jpg" alt="Mental Health Care" class="img-fluid">
+          <img src="/assets/img/pic1.jpg" alt="Mental Health Care" class="img-fluid">
         </div>
 
         <div class="col-xl-7 slides position-relative" data-aos="fade-up" data-aos-delay="200">
@@ -126,7 +126,7 @@ include '../init.php';
         <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
           <div class="post-box">
             <div class="post-img">
-              <img src="assets/img/uploads/6a1eed902bd7b6.39437627.jpg" class="img-fluid" alt="Counselor">
+              <img src="/assets/img/uploads/6a1eed902bd7b6.39437627.jpg" class="img-fluid" alt="Counselor">
             </div>
             <h4>Mr. Saliya</h4>
             <p class="text-muted">Senior Counselor</p>

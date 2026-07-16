@@ -2,7 +2,7 @@
 
 include '../init.php';
 
-$pdo = dbConnect();
+$pdo = dbconnect();
 
 $error = '';
 
@@ -20,26 +20,20 @@ if (isset($_POST['login'])) {
     $customer = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($customer) {
-
         if (password_verify($password, $customer['password'])) {
-
-            $_SESSION['USER_ID'] = $customer['id'];
-            $_SESSION['USER_NAME'] = $customer['first_name'] ?? '';
-            $_SESSION['USER_EMAIL'] = $customer['email'];
+            // Set standard session keys used across the app
+            $_SESSION['user_id'] = $customer['id'];
+            $_SESSION['first_name'] = $customer['first_name'] ?? '';
+            $_SESSION['email'] = $customer['email'];
+            $_SESSION['role_id'] = $customer['role_id'] ?? 4; // default to client
 
             header("Location: ../booking/search.php");
             exit();
-
         } else {
-
             $error = "Invalid password.";
-
         }
-
     } else {
-
         $error = "No account found with this email address.";
-
     }
 }
 ?>

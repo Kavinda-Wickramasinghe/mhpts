@@ -6,10 +6,54 @@
 
 define('APP_NAME', 'MHPTS');
 define('APP_VERSION', '1.0');
+// Development / Production Mode
+// Set environment early so URL selection below uses the correct branch
+if (!defined('ENV')) {
+    define('ENV', 'development');   // Change to 'production' when live
+}
+
+if (!function_exists('mhpts_request_scheme')) {
+    function mhpts_request_scheme() {
+        if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+            return 'https';
+        }
+
+        return 'http';
+    }
+}
+
+if (!function_exists('mhpts_request_host')) {
+    function mhpts_request_host() {
+        $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
+
+        return preg_replace('/:\\d+$/', '', $host);
+    }
+}
+
+$requestScheme = mhpts_request_scheme();
+$requestHost = mhpts_request_host();
 
 // Base URLs
-define('WEB_URL', 'http://localhost/mhpts/mhpts_fixed/web/');     // Public website
-define('SYS_URL', 'http://localhost/mhpts/mhpts_fixed/system/');  // Admin / System files  
+// Defaults: in development we serve the public site and system on separate ports.
+if (!defined('WEB_URL')) {
+    if (getenv('DEV_WEB_PORT')) {
+        define('WEB_URL', $requestScheme . '://' . $requestHost . ':' . getenv('DEV_WEB_PORT') . '/');
+    } elseif (defined('ENV') && ENV === 'development') {
+        define('WEB_URL', $requestScheme . '://' . $requestHost . ':8000/');
+    } else {
+        define('WEB_URL', $requestScheme . '://' . $requestHost . '/mhpts/mhpts_fixed/web/');
+    }
+}
+
+if (!defined('SYS_URL')) {
+    if (getenv('DEV_SYS_PORT')) {
+        define('SYS_URL', $requestScheme . '://' . $requestHost . ':' . getenv('DEV_SYS_PORT') . '/');
+    } elseif (defined('ENV') && ENV === 'development') {
+        define('SYS_URL', $requestScheme . '://' . $requestHost . ':8001/');
+    } else {
+        define('SYS_URL', $requestScheme . '://' . $requestHost . '/mhpts/mhpts_fixed/system/');
+    }
+}
 
 // Database Configuration
 define('DB_HOST', 'localhost');
@@ -36,8 +80,7 @@ define('ALLOWED_EXTENSIONS', ['jpg', 'jpeg', 'png', 'pdf']);
 define('MAIL_FROM', 'no-reply@mhpts.com');
 define('MAIL_FROM_NAME', 'MHPTS Support');
 
-// Development / Production Mode
-define('ENV', 'development');   // Change to 'production' when live
+// (ENV is defined near the top of this file)
 
 // Helper function to get full URL
 function base_url($path = '') {

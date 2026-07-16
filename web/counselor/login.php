@@ -24,20 +24,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $conn = dbconnect();
 
-            $stmt = $conn->prepare("SELECT id, first_name, last_name, password, role_id FROM counselors WHERE email = ?");
+            // Lookup user by email and ensure role is Counselor (role_id = 2)
+            $stmt = $conn->prepare(
+              "SELECT u.id AS user_id, u.first_name, u.last_name, u.password, u.role_id, c.id AS counselor_id 
+               FROM users u LEFT JOIN counselors c ON c.user_id = u.id 
+               WHERE u.email = ? AND u.role_id = 2"
+            );
             $stmt->execute([$email]);
-            $counselor = $stmt->fetch();
+            $user = $stmt->fetch();
 
-            if ($counselor && password_verify($password, $counselor['password'])) {
-                // Set session
-                $_SESSION['user_id']    = $counselor['id'];
-                $_SESSION['first_name'] = $counselor['first_name'];
-                $_SESSION['role_id']    = 2; // Counselor role
+            if ($user && password_verify($password, $user['password'])) {
+              // Set session
+              $_SESSION['user_id']    = $user['user_id'];
+              $_SESSION['first_name'] = $user['first_name'];
+              $_SESSION['role_id']    = $user['role_id'];
+              if (!empty($user['counselor_id'])) {
+                $_SESSION['counselor_id'] = $user['counselor_id'];
+              }
 
-                header("Location: dashboard.php");
-                exit;
+              header("Location: dashboard.php");
+              exit;
             } else {
-                $error = "Invalid email or password.";
+              $error = "Invalid email or password.";
             }
         } catch (PDOException $e) {
             $error = "Login failed. Please try again later.";
