@@ -24,8 +24,6 @@ $counselor_id = (int)$_POST['counselor_id'];
 $service_id   = (int)$_POST['service_id'];
 $schedule_id  = (int)$_POST['schedule_id'];
 $booking_date = data_clean($_POST['booking_date']);
-$start_time   = data_clean($_POST['start_time']);
-$end_time     = data_clean($_POST['end_time']);
 $concern      = data_clean($_POST['concern'] ?? '');
 
 $client_id = $_SESSION['user_id'];
@@ -39,14 +37,25 @@ if (empty($counselor_id) || empty($service_id) || empty($booking_date)) {
 $conn = dbconnect();
 
 try {
-    // Check if schedule slot is still available
-    $stmt = $conn->prepare("SELECT status FROM counselor_schedules WHERE id = ? AND status = 'Available'");
+    // Check if schedule slot is still available and load its stored timing
+    $stmt = $conn->prepare("SELECT counselor_id, schedule_date, start_time, end_time, status FROM counselor_schedules WHERE id = ? AND status = 'Available'");
     $stmt->execute([$schedule_id]);
-    if (!$stmt->fetch()) {
+    $schedule = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$schedule) {
         $_SESSION['flash'] = ['message' => 'Selected time slot is no longer available.', 'type' => 'danger'];
         header("Location: book-session.php");
         exit;
     }
+
+    if ((int)$schedule['counselor_id'] !== $counselor_id || $schedule['schedule_date'] !== $booking_date) {
+        $_SESSION['flash'] = ['message' => 'Selected booking details do not match the schedule.', 'type' => 'danger'];
+        header("Location: book-session.php");
+        exit;
+    }
+
+    $start_time = $schedule['start_time'];
+    $end_time = $schedule['end_time'];
 
     // Create Booking
     $stmt = $conn->prepare("

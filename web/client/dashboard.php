@@ -52,7 +52,7 @@ include '../../init.php';
                         and view booking details.
                     </p>
 
-                    <a href="<?= WEB_URL ?>client/booking.php"
+                    <a href="<?= WEB_URL ?>book-session.php"
                        class="btn btn-primary mt-auto">
                         View Bookings
                     </a>

@@ -3,6 +3,7 @@
  * dashboard.php - Counselor Dashboard
  */
 
+ob_start();
 include '../../init.php';
 requireLogin();
 
@@ -12,8 +13,6 @@ if ($_SESSION['role_id'] != 2) {
     exit;
 }
 ?>
-
-<?php include '../layout-dashboard.php'; ?>
 
 <div class="container-fluid">
   <div class="d-flex justify-content-between align-items-center mb-4">
@@ -88,7 +87,7 @@ if ($_SESSION['role_id'] != 2) {
         </div>
         <div class="card-body">
           <a href="my-clients.php" class="btn btn-primary w-100 mb-2">Manage My Clients</a>
-          <a href="../booking/book-session.php" class="btn btn-outline-primary w-100 mb-2">View Bookings</a>
+          <a href="<?= WEB_URL ?>book-session.php" class="btn btn-outline-primary w-100 mb-2">View Bookings</a>
           <a href="tasks.php" class="btn btn-outline-success w-100">Assign Tasks</a>
         </div>
       </div>
@@ -96,4 +95,7 @@ if ($_SESSION['role_id'] != 2) {
   </div>
 </div>
 
-<?php include '../layout-dashboard.php'; ?>
+<?php
+$content = ob_get_clean();
+include '../layout-dashboard.php';
+?>

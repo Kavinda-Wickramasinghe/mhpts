@@ -50,7 +50,7 @@ if (session_status() === PHP_SESSION_NONE) {
           <li><a href="/index.php" class="active">Home</a></li>
           <li><a href="/about.php">About</a></li>
           <li><a href="/services.php">Services</a></li>
-          <li><a href="#">Counselors</a></li>
+          <li><a href="/counselors.php">Counselors</a></li>
           <li><a href="/resources.php">Resources</a></li>
           <li><a href="/contact.php">Contact</a></li>
         </ul>
@@ -65,6 +65,7 @@ if (session_status() === PHP_SESSION_NONE) {
           <a href="/login.php" class="btn btn-outline-light">Login</a>
           <a href="/client/register.php" class="btn btn-primary">Register</a>
         <?php endif; ?>
+        <a href="<?= SYS_URL ?>login.php" class="btn btn-outline-secondary">Admin Login</a>
       </div>
 
     </div>
@@ -106,9 +107,9 @@ if (session_status() === PHP_SESSION_NONE) {
           <div class="col-lg-2 col-6 footer-links">
             <h4>Support</h4>
             <ul>
-              <li><a href="#">Find a Counselor</a></li>
-              <li><a href="#">Self-Help Resources</a></li>
-              <li><a href="#">FAQs</a></li>
+              <li><a href="counselors.php">Find a Counselor</a></li>
+              <li><a href="resources.php">Self-Help Resources</a></li>
+              <li><a href="contact.php">FAQs</a></li>
               <li><a href="contact.php">Contact Us</a></li>
             </ul>
           </div>

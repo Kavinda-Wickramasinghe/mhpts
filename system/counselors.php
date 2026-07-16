@@ -7,10 +7,12 @@ $conn = dbConnect();
 
 // Get all counselors (users with role_id = 2)
 $stmt = $conn->prepare("
-    SELECT u.* 
+    SELECT u.id, u.first_name, u.last_name, u.email, u.status,
+           c.title, c.specialization, c.experience_years, c.mobile, c.status AS counselor_status
     FROM users u
+    INNER JOIN counselors c ON c.user_id = u.id
     WHERE u.role_id = 2
-    ORDER BY u.id DESC
+    ORDER BY c.id DESC
 ");
 $stmt->execute();
 $counselors = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -35,8 +37,10 @@ $counselors = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <tr>
                     <th>ID</th>
                     <th>Name</th>
+                    <th>Specialization</th>
                     <th>Email</th>
                     <th>Phone</th>
+                    <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -44,9 +48,11 @@ $counselors = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php foreach ($counselors as $counselor): ?>
                     <tr>
                         <td><?= htmlspecialchars($counselor['id']) ?></td>
-                        <td><?= htmlspecialchars($counselor['first_name'] . ' ' . $counselor['last_name']) ?></td>
+                        <td><?= htmlspecialchars(trim(($counselor['title'] ?? '') . ' ' . $counselor['first_name'] . ' ' . $counselor['last_name'])) ?></td>
+                        <td><?= htmlspecialchars($counselor['specialization'] ?? '-') ?></td>
                         <td><?= htmlspecialchars($counselor['email']) ?></td>
-                        <td><?= htmlspecialchars($counselor['phone'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($counselor['mobile'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($counselor['counselor_status'] ?? $counselor['status'] ?? '-') ?></td>
                         <td>
                             <a href="<?= SYS_URL ?>users-edit.php?id=<?= $counselor['id'] ?>" class="btn btn-sm btn-primary" style="background-color: var(--primary-color); border: none; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px;">
                                 <i class="fas fa-edit"></i> Edit

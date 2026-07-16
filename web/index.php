@@ -132,7 +132,7 @@ include '../init.php';
             <p class="text-muted">Senior Counselor</p>
             <div class="mt-3">
               <a href="profile.php?id=1" class="btn btn-primary me-2">View Profile</a>
-              <a href="booking.php?counselor_id=1" class="btn btn-success">Book Now</a>
+              <a href="book-session.php?counselor_id=1" class="btn btn-success">Book Now</a>
             </div>
           </div>
         </div>

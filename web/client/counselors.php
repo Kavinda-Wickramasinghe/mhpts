@@ -1,11 +1,50 @@
 <?php
 ob_start();
 include __DIR__ . '/../../init.php';
+
+$conn = dbconnect();
+$stmt = $conn->prepare(
+    "SELECT c.id, c.title, c.specialization, c.qualifications, c.experience_years, c.gender, c.mobile, c.status,
+            u.first_name, u.last_name
+     FROM counselors c
+     JOIN users u ON u.id = c.user_id
+     WHERE c.status = 'Active'
+     ORDER BY c.id DESC"
+);
+$stmt->execute();
+$counselors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <section class="py-5">
   <div class="container">
-    <h2>Counselors</h2>
-    <p>List of counselors will appear here. Placeholder to avoid 404s.</p>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1">Available Counselors</h2>
+        <p class="text-muted mb-0">Browse the live counselor list and choose a session.</p>
+      </div>
+      <a href="<?= WEB_URL ?>book-session.php" class="btn btn-primary">Book Now</a>
+    </div>
+
+    <div class="row g-4">
+      <?php if (empty($counselors)): ?>
+        <div class="col-12">
+          <div class="alert alert-info mb-0">No active counselors were found in the database.</div>
+        </div>
+      <?php endif; ?>
+
+      <?php foreach ($counselors as $counselor): ?>
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title mb-1"><?= e(trim(($counselor['title'] ?? '') . ' ' . $counselor['first_name'] . ' ' . $counselor['last_name'])) ?></h5>
+              <p class="text-muted mb-2"><?= e($counselor['specialization'] ?? 'Counselor') ?></p>
+              <p class="mb-2"><strong>Qualifications:</strong> <?= e($counselor['qualifications'] ?? 'Not specified') ?></p>
+              <p class="mb-2"><strong>Experience:</strong> <?= (int)($counselor['experience_years'] ?? 0) ?> years</p>
+              <a href="<?= WEB_URL ?>book-session.php?counselor_id=<?= (int)$counselor['id'] ?>" class="btn btn-outline-primary w-100">Select Counselor</a>
+            </div>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
   </div>
 </section>
 <?php

@@ -268,6 +268,11 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
+                        <a class="nav-link" href="<?= WEB_URL ?>index.php" target="_blank" rel="noopener">
+                            <i class="fas fa-globe"></i> Public Site
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="<?= SYS_URL ?>dashboard.php">
                             <i class="fas fa-chart-line"></i> Dashboard
                         </a>
