@@ -1,12 +1,16 @@
 <?php
 include __DIR__ . '/../init.php';
 
-if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
+if (isset($_SESSION['user_id']) && in_array((int)($_SESSION['role_id'] ?? 0), [2, 4], true)) {
+    header('Location: ' . WEB_URL . 'dashboard.php');
     exit;
+} elseif (isset($_SESSION['user_id'])) {
+    // Remove only stale public-login keys. Keep a separate admin session intact.
+    unset($_SESSION['user_id'], $_SESSION['first_name'], $_SESSION['email'], $_SESSION['role_id'], $_SESSION['role_name'], $_SESSION['counselor_id']);
 }
 
 $error = '';
+$adminAccount = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -18,28 +22,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
-    if ($user && $user['status'] === 'Active' && password_verify($password, $user['password'])) {
+    if ($user && $user['status'] === 'Active' && password_verify($password, $user['password']) && in_array((int)$user['role_id'], [2, 4], true)) {
         session_regenerate_id(true);
-        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['user_id']    = $user['id'];
         $_SESSION['first_name'] = $user['first_name'];
-        $_SESSION['role_id'] = $user['role_id'];
-        $_SESSION['role_name'] = $user['role_name'];
+        $_SESSION['role_id']    = $user['role_id'];
+        $_SESSION['role_name']  = $user['role_name'];
 
-        if (in_array((int)$user['role_id'], [1, 3], true)) {
-            $_SESSION['admin_user_id'] = $user['id'];
-            $_SESSION['admin_name'] = trim($user['first_name'] . ' ' . $user['last_name']);
-            $_SESSION['admin_role'] = $user['role_name'];
-            $_SESSION['admin_role_id'] = $user['role_id'];
-            header('Location: ' . SYS_URL . 'dashboard.php');
-        } elseif ((int)$user['role_id'] === 2) {
+        if ((int)$user['role_id'] === 2) {
             $profile = $conn->prepare('SELECT id FROM counselors WHERE user_id=?');
             $profile->execute([$user['id']]);
             $_SESSION['counselor_id'] = (int)$profile->fetchColumn();
-            header('Location: ' . WEB_URL . 'counselor/dashboard.php');
-        } else {
-            header('Location: ' . WEB_URL . 'client/dashboard.php');
         }
+        header('Location: ' . WEB_URL . 'dashboard.php');
         exit;
+    } elseif ($user && password_verify($password, $user['password']) && in_array((int)$user['role_id'], [1, 3], true)) {
+        $adminAccount = true;
+        $error = 'This account belongs to the administration system. Please use Admin Login.';
     } else {
         $error = "Invalid email or password.";
     }
@@ -65,6 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="alert alert-danger"><?= $error ?></div>
           <?php endif; ?>
 
+          <?php if ($adminAccount): ?>
+            <a href="<?= SYS_URL ?>login.php" class="btn btn-outline-primary w-100 mb-3">Open Admin Login</a>
+          <?php endif; ?>
+
           <form method="POST">
             <?= csrf_field() ?>
             <div class="mb-3">
@@ -79,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </form>
 
           <div class="text-center mt-3">
-            <a href="client/register.php">Don't have an account? Register</a>
+            <a href="<?= WEB_URL ?>client/register.php">Don't have an account? Register</a>
           </div>
         </div>
       </div>
