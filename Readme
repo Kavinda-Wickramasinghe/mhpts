@@ -54,6 +54,25 @@ If the import fails with a connection error, check that MySQL is running and tha
 Run the Application
 -------------------
 
+### One-click Windows/XAMPP launch
+
+After copying the project to `C:\xampp\htdocs\mhpts`, double-click:
+
+```text
+Start MHPTS.vbs
+```
+
+The launcher finds XAMPP, starts MariaDB if necessary, creates/imports the
+database on first use, starts the single-port PHP server, and opens the public
+site. It does not re-import or overwrite an existing database. To stop only the
+MHPTS PHP server, double-click `Stop MHPTS.bat`; MySQL is intentionally left
+running for other XAMPP projects.
+
+If XAMPP is installed in a nonstandard folder, create a Windows environment
+variable named `XAMPP_HOME` containing that folder before using the launcher.
+
+### Manual launch
+
 Start the complete application on port `8000` from the project root:
 
 ```bash
