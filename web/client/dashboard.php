@@ -1,6 +1,11 @@
 <?php
 ob_start();
 include __DIR__ . '/../../init.php';
+requireLogin();
+if ((int)($_SESSION['role_id'] ?? 0) !== 4) {
+    header('Location: ' . WEB_URL . 'dashboard.php');
+    exit;
+}
 ?>
 
 <div class="container py-5">

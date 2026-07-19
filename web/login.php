@@ -20,12 +20,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($user && $user['status'] === 'Active' && password_verify($password, $user['password'])) {
         session_regenerate_id(true);
-        $_SESSION['user_id']    = $user['id'];
+        $_SESSION['user_id'] = $user['id'];
         $_SESSION['first_name'] = $user['first_name'];
-        $_SESSION['role_id']    = $user['role_id'];
-        $_SESSION['role_name']  = $user['role_name'];
+        $_SESSION['role_id'] = $user['role_id'];
+        $_SESSION['role_name'] = $user['role_name'];
 
-        header("Location: dashboard.php");
+        if (in_array((int)$user['role_id'], [1, 3], true)) {
+            $_SESSION['admin_user_id'] = $user['id'];
+            $_SESSION['admin_name'] = trim($user['first_name'] . ' ' . $user['last_name']);
+            $_SESSION['admin_role'] = $user['role_name'];
+            $_SESSION['admin_role_id'] = $user['role_id'];
+            header('Location: ' . SYS_URL . 'dashboard.php');
+        } elseif ((int)$user['role_id'] === 2) {
+            $profile = $conn->prepare('SELECT id FROM counselors WHERE user_id=?');
+            $profile->execute([$user['id']]);
+            $_SESSION['counselor_id'] = (int)$profile->fetchColumn();
+            header('Location: ' . WEB_URL . 'counselor/dashboard.php');
+        } else {
+            header('Location: ' . WEB_URL . 'client/dashboard.php');
+        }
         exit;
     } else {
         $error = "Invalid email or password.";

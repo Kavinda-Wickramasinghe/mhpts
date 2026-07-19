@@ -60,7 +60,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
       <div class="d-flex align-items-center gap-2">
         <?php if (isset($_SESSION['user_id'])): ?>
-          <a href="/dashboard.php" class="btn btn-primary">Dashboard</a>
+          <?php $dashboardUrl = in_array((int)($_SESSION['role_id'] ?? 0), [1, 3], true) ? SYS_URL . 'dashboard.php' : WEB_URL . 'dashboard.php'; ?>
+          <a href="<?= e($dashboardUrl) ?>" class="btn btn-primary">Dashboard</a>
           <a href="/logout.php" class="btn btn-outline-danger">Logout</a>
         <?php else: ?>
           <a href="/login.php" class="btn btn-outline-light">Login</a>
