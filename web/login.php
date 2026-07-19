@@ -2,7 +2,8 @@
 include __DIR__ . '/../init.php';
 
 if (isset($_SESSION['user_id']) && in_array((int)($_SESSION['role_id'] ?? 0), [2, 4], true)) {
-    header('Location: ' . WEB_URL . 'dashboard.php');
+    $destination = (int)$_SESSION['role_id'] === 4 ? WEB_URL . 'index.php' : WEB_URL . 'dashboard.php';
+    header('Location: ' . $destination);
     exit;
 } elseif (isset($_SESSION['user_id'])) {
     // Remove only stale public-login keys. Keep a separate admin session intact.
@@ -34,7 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $profile->execute([$user['id']]);
             $_SESSION['counselor_id'] = (int)$profile->fetchColumn();
         }
-        header('Location: ' . WEB_URL . 'dashboard.php');
+        $destination = (int)$user['role_id'] === 4 ? WEB_URL . 'index.php' : WEB_URL . 'dashboard.php';
+        header('Location: ' . $destination);
         exit;
     } elseif ($user && password_verify($password, $user['password']) && in_array((int)$user['role_id'], [1, 3], true)) {
         $adminAccount = true;
