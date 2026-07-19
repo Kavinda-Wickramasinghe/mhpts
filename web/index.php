@@ -131,7 +131,7 @@ include __DIR__ . '/../init.php';
             <h4>Mr. Saliya</h4>
             <p class="text-muted">Senior Counselor</p>
             <div class="mt-3">
-              <a href="profile.php?id=1" class="btn btn-primary me-2">View Profile</a>
+              <a href="<?= WEB_URL ?>counselors.php" class="btn btn-primary me-2">View Counselors</a>
               <a href="book-session.php?counselor_id=1" class="btn btn-success">Book Now</a>
             </div>
           </div>
@@ -158,5 +158,5 @@ include __DIR__ . '/../init.php';
 
 <?php
 $content = ob_get_clean();
-include 'layout.php';
+include __DIR__ . '/layout.php';
 ?>

@@ -1791,6 +1791,25 @@ section,
   right: 0;
 }
 
+.contact > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.contact .contact-card {
+  height: 100%;
+  padding: 32px;
+  background: color-mix(in srgb, var(--surface-color), transparent 4%);
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 88%);
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(23, 40, 59, 0.08);
+}
+
+.contact .info-grid {
+  display: grid;
+  gap: 24px;
+}
+
 .contact .info-item+.info-item {
   margin-top: 40px;
 }
@@ -1832,10 +1851,21 @@ section,
   font-size: 14px;
   padding: 10px 15px;
   box-shadow: none;
-  border-radius: 0;
+  border-radius: 8px;
   color: var(--default-color);
   background-color: color-mix(in srgb, var(--background-color), transparent 50%);
   border-color: color-mix(in srgb, var(--default-color), transparent 80%);
+}
+
+.contact .php-email-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+@media (max-width: 767px) {
+  .contact .contact-card {
+    padding: 24px 20px;
+  }
 }
 
 .contact .php-email-form input[type=text]:focus,

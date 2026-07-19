@@ -86,9 +86,9 @@ if ($_SESSION['role_id'] != 2) {
           <h5>Quick Actions</h5>
         </div>
         <div class="card-body">
-          <a href="my-clients.php" class="btn btn-primary w-100 mb-2">Manage My Clients</a>
+          <a href="<?= WEB_URL ?>counselor/dashboard.php" class="btn btn-primary w-100 mb-2">Refresh Overview</a>
           <a href="<?= WEB_URL ?>book-session.php" class="btn btn-outline-primary w-100 mb-2">View Bookings</a>
-          <a href="tasks.php" class="btn btn-outline-success w-100">Assign Tasks</a>
+          <a href="<?= WEB_URL ?>tasks.php" class="btn btn-outline-success w-100">View Tasks</a>
         </div>
       </div>
     </div>
@@ -97,5 +97,5 @@ if ($_SESSION['role_id'] != 2) {
 
 <?php
 $content = ob_get_clean();
-include '../layout-dashboard.php';
+include __DIR__ . '/../layout-dashboard.php';
 ?>

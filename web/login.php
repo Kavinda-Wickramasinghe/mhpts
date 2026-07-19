@@ -9,18 +9,21 @@ if (isset($_SESSION['user_id'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = data_clean($_POST['email']);
-    $password = $_POST['password'];
+    verify_csrf();
+    $email    = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
 
     $conn = dbconnect();
-    $stmt = $conn->prepare("SELECT id, first_name, last_name, password, role_id FROM users WHERE email = ?");
+    $stmt = $conn->prepare("SELECT u.id,u.first_name,u.last_name,u.password,u.role_id,u.status,r.role_name FROM users u JOIN roles r ON r.id=u.role_id WHERE u.email = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
-    if ($user && password_verify($password, $user['password'])) {
+    if ($user && $user['status'] === 'Active' && password_verify($password, $user['password'])) {
+        session_regenerate_id(true);
         $_SESSION['user_id']    = $user['id'];
         $_SESSION['first_name'] = $user['first_name'];
         $_SESSION['role_id']    = $user['role_id'];
+        $_SESSION['role_name']  = $user['role_name'];
 
         header("Location: dashboard.php");
         exit;
@@ -50,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <?php endif; ?>
 
           <form method="POST">
+            <?= csrf_field() ?>
             <div class="mb-3">
               <label>Email</label>
               <input type="email" name="email" class="form-control" required>

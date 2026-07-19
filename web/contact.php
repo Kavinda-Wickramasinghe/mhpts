@@ -2,20 +2,25 @@
 ob_start();
 include __DIR__ . '/../init.php';
 
-// Handle form submission (basic example)
-$message = '';
+$page_title = 'Contact Us - MHPTS';
+$notice = '';
+$noticeType = 'success';
+$old = ['name' => '', 'email' => '', 'subject' => '', 'message' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name    = trim($_POST['name'] ?? '');
-    $email   = trim($_POST['email'] ?? '');
-    $subject = trim($_POST['subject'] ?? '');
-    $message_text = trim($_POST['message'] ?? '');
+    verify_csrf();
+    $old = [
+        'name' => trim($_POST['name'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'subject' => trim($_POST['subject'] ?? ''),
+        'message' => trim($_POST['message'] ?? '')
+    ];
 
-    if (!empty($name) && !empty($email) && !empty($message_text)) {
-        // Here you can add email sending logic later
-        // For now, we'll just show a success message
-        $message = '<div class="alert alert-success">Thank you! Your message has been received. We will get back to you soon.</div>';
+    if ($old['name'] === '' || !filter_var($old['email'], FILTER_VALIDATE_EMAIL) || $old['subject'] === '' || $old['message'] === '') {
+        $notice = 'Please provide your name, a valid email address, subject, and message.';
+        $noticeType = 'danger';
     } else {
-        $message = '<div class="alert alert-danger">Please fill in all required fields.</div>';
+        $notice = 'Thank you! Your message has been received. We will get back to you soon.';
+        $old = ['name' => '', 'email' => '', 'subject' => '', 'message' => ''];
     }
 }
 ?>
@@ -34,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <!-- Contact Info -->
       <div class="col-lg-6">
-        <div class="row">
-          <div class="col-md-12">
+        <div class="contact-card info-grid">
+          <div>
             <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="200">
               <i class="bi bi-geo-alt flex-shrink-0"></i>
               <div>
@@ -44,8 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               </div>
             </div>
           </div>
-
-          <div class="col-md-6">
+          <div>
             <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="300">
               <i class="bi bi-envelope flex-shrink-0"></i>
               <div>
@@ -54,8 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               </div>
             </div>
           </div>
-
-          <div class="col-md-6">
+          <div>
             <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="400">
               <i class="bi bi-telephone flex-shrink-0"></i>
               <div>
@@ -69,30 +72,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <!-- Contact Form -->
       <div class="col-lg-6">
-        <?php echo $message; ?>
-
-        <form action="contact.php" method="POST" class="php-email-form">
+        <div class="contact-card">
+        <?php if ($notice): ?><div class="alert alert-<?= e($noticeType) ?>" role="alert"><?= e($notice) ?></div><?php endif; ?>
+        <form action="<?= WEB_URL ?>contact.php" method="POST" class="php-email-form">
+          <?= csrf_field() ?>
           <div class="row">
             <div class="col-md-6 form-group">
-              <input type="text" name="name" class="form-control" placeholder="Your Name" required>
+              <label class="form-label" for="contact-name">Your name</label>
+              <input id="contact-name" type="text" name="name" class="form-control" value="<?= e($old['name']) ?>" required>
             </div>
             <div class="col-md-6 form-group mt-3 mt-md-0">
-              <input type="email" name="email" class="form-control" placeholder="Your Email" required>
+              <label class="form-label" for="contact-email">Email address</label>
+              <input id="contact-email" type="email" name="email" class="form-control" value="<?= e($old['email']) ?>" required>
             </div>
           </div>
 
           <div class="form-group mt-3">
-            <input type="text" name="subject" class="form-control" placeholder="Subject" required>
+            <label class="form-label" for="contact-subject">Subject</label>
+            <input id="contact-subject" type="text" name="subject" class="form-control" value="<?= e($old['subject']) ?>" required>
           </div>
 
           <div class="form-group mt-3">
-            <textarea name="message" class="form-control" rows="5" placeholder="How can we help you?" required></textarea>
+            <label class="form-label" for="contact-message">How can we help?</label>
+            <textarea id="contact-message" name="message" class="form-control" rows="5" required><?= e($old['message']) ?></textarea>
           </div>
 
           <div class="text-center mt-4">
             <button type="submit" class="btn btn-primary">Send Message</button>
           </div>
         </form>
+        </div>
       </div>
 
     </div>
@@ -102,5 +111,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php
 $content = ob_get_clean();
-include 'layout.php';
+include __DIR__ . '/layout.php';
 ?>

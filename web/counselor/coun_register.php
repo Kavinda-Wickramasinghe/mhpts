@@ -149,5 +149,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php
 $content = ob_get_clean();
-include '../layout.php';
+include __DIR__ . '/../layout.php';
 ?>

@@ -9,6 +9,14 @@
 $projectRoot = __DIR__;
 $uriPath = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 
+$retiredRoutes = ['/payment/', '/booking/bookings.php', '/_debug_user.php'];
+foreach ($retiredRoutes as $retiredRoute) {
+    if ($uriPath === $retiredRoute || ($retiredRoute === '/payment/' && str_starts_with($uriPath, $retiredRoute))) {
+        http_response_code(404);
+        exit('Page not found.');
+    }
+}
+
 if (str_contains($uriPath, "\0") || preg_match('#(?:^|/)\.\.(?:/|$)#', $uriPath)) {
     http_response_code(400);
     exit('Invalid request path.');

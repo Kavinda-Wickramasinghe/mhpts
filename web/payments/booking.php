@@ -26,8 +26,6 @@ $schedule_id  = (int)$_POST['schedule_id'];
 $booking_date = data_clean($_POST['booking_date']);
 $concern      = data_clean($_POST['concern'] ?? '');
 
-$client_id = $_SESSION['user_id'];
-
 if (empty($counselor_id) || empty($service_id) || empty($booking_date)) {
     $_SESSION['flash'] = ['message' => 'Missing required booking information.', 'type' => 'danger'];
     header('Location: ' . WEB_URL . 'book-session.php');
@@ -37,9 +35,22 @@ if (empty($counselor_id) || empty($service_id) || empty($booking_date)) {
 $conn = dbconnect();
 
 try {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare('SELECT id FROM clients WHERE user_id = ?');
+    $stmt->execute([$_SESSION['user_id']]);
+    $client_id = (int)$stmt->fetchColumn();
+    if (!$client_id) {
+        throw new RuntimeException('Your client profile is incomplete.');
+    }
+
+    $stmt = $conn->prepare("SELECT id FROM services WHERE id=? AND status='Active'");
+    $stmt->execute([$service_id]);
+    if (!$stmt->fetchColumn()) throw new RuntimeException('The selected service is unavailable.');
+
     // Check if schedule slot is still available and load its stored timing
-    $stmt = $conn->prepare("SELECT counselor_id, schedule_date, start_time, end_time, status FROM counselor_schedules WHERE id = ? AND status = 'Available'");
+    $stmt = $conn->prepare("SELECT counselor_id, schedule_date, start_time, end_time, status FROM counselor_schedules WHERE id = ? AND status = 'Available' FOR UPDATE");
     $stmt->execute([$schedule_id]);
+
     $schedule = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$schedule) {
@@ -81,12 +92,15 @@ try {
     $stmt = $conn->prepare("UPDATE counselor_schedules SET status = 'Booked' WHERE id = ?");
     $stmt->execute([$schedule_id]);
 
+    $conn->commit();
+
     // Success - Redirect to Payment
     $_SESSION['flash'] = ['message' => 'Booking created successfully. Please complete payment.', 'type' => 'success'];
     header('Location: ' . WEB_URL . 'payments/payments.php?booking_id=' . $booking_id);
     exit;
 
 } catch (Exception $e) {
+    if ($conn->inTransaction()) $conn->rollBack();
     $_SESSION['flash'] = ['message' => 'Failed to create booking. Please try again.', 'type' => 'danger'];
     header('Location: ' . WEB_URL . 'book-session.php');
     exit;

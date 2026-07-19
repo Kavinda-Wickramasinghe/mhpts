@@ -253,6 +253,35 @@
             background-color: rgba(86, 184, 230, 0.1);
             color: #0c5460;
         }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+                overflow-x: auto;
+                padding: 8px 0;
+            }
+            .sidebar .nav {
+                flex-direction: row !important;
+                flex-wrap: nowrap;
+            }
+            .sidebar .nav-link {
+                white-space: nowrap;
+                border-left: 0 !important;
+                border-bottom: 3px solid transparent;
+            }
+            .sidebar-title {
+                display: none;
+            }
+            .main-content {
+                padding: 20px 14px;
+            }
+            .table {
+                min-width: 680px;
+            }
+            .card-body {
+                overflow-x: auto;
+            }
+        }
     </style>
 </head>
 <body>

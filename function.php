@@ -65,7 +65,7 @@ function requireLogin() {
     }
 
     if (!isset($_SESSION['user_id'])) {
-        header("Location: " . SYS_URL . "login.php");
+        header("Location: " . WEB_URL . "login.php");
         exit;
     }
 }

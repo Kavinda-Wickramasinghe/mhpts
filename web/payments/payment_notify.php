@@ -27,15 +27,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         strtoupper(md5($merchant_secret))
     ));
 
-    if ($local_md5 === $md5sig && $status_code == 2) {
+    if (hash_equals($local_md5, strtoupper($md5sig)) && $status_code == 2 && $merchant_id === '1235924') {
         $conn = dbconnect();
-        
-        // Update booking to Confirmed
-        $stmt = $conn->prepare("UPDATE bookings SET status = 'Confirmed' WHERE id = ?");
-        $stmt->execute([$order_id]);
-
-        // Optional: Log payment
-        error_log("Payment Success - Booking ID: $order_id");
+        $stmt = $conn->prepare('SELECT b.id,s.price FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.id=?');
+        $stmt->execute([(int)$order_id]);
+        $booking = $stmt->fetch();
+        $expectedAmount = $booking ? number_format((float)$booking['price'], 2, '.', '') : '';
+        if ($booking && $payhere_currency === 'LKR' && hash_equals($expectedAmount, number_format((float)$payhere_amount, 2, '.', ''))) {
+            $stmt = $conn->prepare("UPDATE bookings SET status = 'Confirmed' WHERE id = ? AND status = 'Pending'");
+            $stmt->execute([(int)$order_id]);
+            error_log("Payment Success - Booking ID: $order_id");
+        }
     }
 }
 

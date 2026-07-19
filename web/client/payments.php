@@ -1,73 +1,7 @@
 <?php
-ob_start();
-include __DIR__ . '/../../init.php';
+ob_start();include __DIR__.'/../../init.php';requireLogin();
+if((int)$_SESSION['role_id']!==4){header('Location: '.WEB_URL.'dashboard.php');exit;}
+$conn=dbconnect();$stmt=$conn->prepare('SELECT b.id,b.booking_date,b.start_time,b.status,s.service_name,s.price FROM bookings b JOIN clients c ON c.id=b.client_id JOIN services s ON s.id=b.service_id WHERE c.user_id=? ORDER BY b.created_at DESC');$stmt->execute([$_SESSION['user_id']]);$rows=$stmt->fetchAll();
 ?>
-
-<div class="container py-4">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Payment History</h2>
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
-
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Date</th>
-                            <th>Description</th>
-                            <th class="text-end">Amount (Rs.)</th>
-                            <th>Status</th>
-                            <th class="text-center">Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <tr>
-                            <td>2023-03-01</td>
-                            <td>Service Payment</td>
-                            <td class="text-end">1,000.00</td>
-                            <td>
-                                <span class="badge bg-success">Paid</span>
-                            </td>
-                            <td class="text-center">
-                                <a href="#" class="btn btn-sm btn-primary">
-                                    View Receipt
-                                </a>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>2023-03-01</td>
-                            <td>Service Payment</td>
-                            <td class="text-end">500.00</td>
-                            <td>
-                                <span class="badge bg-warning text-dark">
-                                    Pending
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                <a href="#" class="btn btn-sm btn-success">
-                                    Make Payment
-                                </a>
-                            </td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-            </div>
-
-        </div>
-    </div>
-
-</div>
-
-<?php
-$content = ob_get_clean();
-include '../layout-dashboard.php';
-?>
+<div class="container-fluid"><div class="d-flex justify-content-between align-items-center mb-4"><div><h2>Bookings & Payments</h2><p class="text-muted mb-0">Your live booking and payment status.</p></div><a class="btn btn-primary" href="<?=WEB_URL?>book-session.php">Book a session</a></div><div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Booking</th><th>Date</th><th>Service</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody><?php if(!$rows):?><tr><td colspan="6" class="text-center py-4 text-muted">No bookings yet.</td></tr><?php endif;?><?php foreach($rows as $r):?><tr><td>#<?=(int)$r['id']?></td><td><?=e($r['booking_date'].' '.substr($r['start_time'],0,5))?></td><td><?=e($r['service_name'])?></td><td>Rs. <?=number_format((float)$r['price'],2)?></td><td><span class="badge bg-<?=$r['status']==='Confirmed'?'success':($r['status']==='Cancelled'?'danger':'warning')?>"><?=e($r['status'])?></span></td><td><?php if($r['status']==='Pending'):?><a class="btn btn-sm btn-success" href="<?=WEB_URL?>payments/payments.php?booking_id=<?=$r['id']?>">Pay now</a><?php endif;?></td></tr><?php endforeach;?></tbody></table></div></div></div></div>
+<?php $content=ob_get_clean();include __DIR__.'/../layout-dashboard.php';?>

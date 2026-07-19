@@ -50,5 +50,5 @@ $counselors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </section>
 <?php
 $content = ob_get_clean();
-include 'layout.php';
+include __DIR__ . '/layout.php';
 ?>

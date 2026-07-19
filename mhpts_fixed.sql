@@ -128,8 +128,8 @@ CREATE TABLE `counselor_schedules` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO `counselor_schedules` (`counselor_id`, `schedule_date`, `start_time`, `end_time`, `status`) VALUES
-(1, '2026-07-15', '09:00:00', '10:00:00', 'Available'),
-(1, '2026-07-15', '10:30:00', '11:30:00', 'Available');
+(1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '09:00:00', '10:00:00', 'Available'),
+(1, DATE_ADD(CURDATE(), INTERVAL 2 DAY), '10:30:00', '11:30:00', 'Available');
 
 -- --------------------------------------------------------
 -- 7. Bookings / Appointments
@@ -316,4 +316,3 @@ SELECT 'Bookings', COUNT(*) FROM bookings;
 
 -- Optional: Reset auto-increment if needed
 -- ALTER TABLE users AUTO_INCREMENT = 1;
-

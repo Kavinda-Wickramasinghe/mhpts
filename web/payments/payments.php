@@ -19,18 +19,20 @@ $conn = dbconnect();
 // Fetch Booking Details
 $stmt = $conn->prepare("
     SELECT b.*, 
-           c.first_name AS client_name, 
-           c.email AS client_email,
+           cu.first_name AS client_name,
+           cu.email AS client_email,
            c.mobile AS client_phone,
            c.address,
-           co.first_name AS counselor_name,
+           cou.first_name AS counselor_name,
            s.service_name,
            s.price
     FROM bookings b
     JOIN clients c ON b.client_id = c.id
+    JOIN users cu ON cu.id = c.user_id
     JOIN counselors co ON b.counselor_id = co.id
+    JOIN users cou ON cou.id = co.user_id
     JOIN services s ON b.service_id = s.id
-    WHERE b.id = ? AND b.client_id = ?
+    WHERE b.id = ? AND c.user_id = ?
 ");
 
 $stmt->execute([$booking_id, $_SESSION['user_id']]);

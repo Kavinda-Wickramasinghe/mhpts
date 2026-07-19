@@ -1,74 +1,8 @@
 <?php
-
-include __DIR__ . '/../../init.php';
-
-$pdo = dbconnect();
-
-$error = '';
-
-if (isset($_POST['login'])) {
-
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
-
-    $sql = "SELECT * FROM users WHERE email = :email";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindParam(':email', $email, PDO::PARAM_STR);
-    $stmt->execute();
-
-    $customer = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($customer) {
-        if (password_verify($password, $customer['password'])) {
-            // Set standard session keys used across the app
-            $_SESSION['user_id'] = $customer['id'];
-            $_SESSION['first_name'] = $customer['first_name'] ?? '';
-            $_SESSION['email'] = $customer['email'];
-            $_SESSION['role_id'] = $customer['role_id'] ?? 4; // default to client
-
-            header("Location: ../booking/search.php");
-            exit();
-        } else {
-            $error = "Invalid password.";
-        }
-    } else {
-        $error = "No account found with this email address.";
-    }
-}
+ob_start(); include __DIR__.'/../../init.php';
+if(isset($_SESSION['user_id'])){header('Location: '.WEB_URL.'client/dashboard.php');exit;}
+$page_title='Client Login - MHPTS';$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$email=trim($_POST['email']??'');$password=$_POST['password']??'';$pdo=dbconnect();$stmt=$pdo->prepare('SELECT id,first_name,email,password,role_id,status FROM users WHERE email=? AND role_id=4');$stmt->execute([$email]);$user=$stmt->fetch();if($user&&$user['status']==='Active'&&password_verify($password,$user['password'])){session_regenerate_id(true);$_SESSION['user_id']=$user['id'];$_SESSION['first_name']=$user['first_name'];$_SESSION['email']=$user['email'];$_SESSION['role_id']=4;$_SESSION['role_name']='Client';header('Location: '.WEB_URL.'client/dashboard.php');exit;}$error='Invalid client email or password.';}
 ?>
-
-<form method="POST">
-
-    <h3>Client Login</h3>
-
-    <?php if (!empty($error)) : ?>
-        <div class="alert alert-danger">
-            <?= htmlspecialchars($error) ?>
-        </div>
-    <?php endif; ?>
-
-    <div class="mb-3">
-        <label>Email</label>
-        <input
-            type="email"
-            name="email"
-            class="form-control"
-            value="<?= isset($email) ? htmlspecialchars($email) : '' ?>"
-            required>
-    </div>
-
-    <div class="mb-3">
-        <label>Password</label>
-        <input
-            type="password"
-            name="password"
-            class="form-control"
-            required>
-    </div>
-
-    <button type="submit" name="login" class="btn btn-primary">
-        Login
-    </button>
-
-</form>
+<section class="py-5 bg-light"><div class="container" style="max-width:520px"><div class="card shadow-sm border-0"><div class="card-body p-4 p-md-5"><h2 class="text-center mb-4">Client Login</h2><?php if($error):?><div class="alert alert-danger"><?=e($error)?></div><?php endif;?><form method="post"><?=csrf_field()?><div class="mb-3"><label class="form-label">Email address</label><input type="email" name="email" class="form-control" value="<?=e($_POST['email']??'')?>" required></div><div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div><button class="btn btn-primary w-100">Login</button></form><p class="text-center mt-3 mb-0"><a href="<?=WEB_URL?>client/register.php">Create an account</a></p></div></div></div></section>
+<?php $content=ob_get_clean();include __DIR__.'/../layout.php'; ?>

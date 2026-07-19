@@ -38,6 +38,4 @@ function flash_message() {
     }
 }
 
-// Auto-display flash message
-flash_message();
 ?>
