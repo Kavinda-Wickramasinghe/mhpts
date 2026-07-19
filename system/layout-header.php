@@ -304,6 +304,12 @@
                     <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'counselors.php' ? 'active' : '' ?>" href="<?= SYS_URL ?>counselors.php">
                         <i class="fas fa-user-tie"></i> Counselors
                     </a>
+                    <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'schedules.php' ? 'active' : '' ?>" href="<?= SYS_URL ?>schedules.php">
+                        <i class="fas fa-calendar-alt"></i> Schedules
+                    </a>
+                    <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'case-assignments.php' ? 'active' : '' ?>" href="<?= SYS_URL ?>case-assignments.php">
+                        <i class="fas fa-link"></i> Case Assignments
+                    </a>
                     <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'clients.php' ? 'active' : '' ?>" href="<?= SYS_URL ?>clients.php">
                         <i class="fas fa-users"></i> Clients
                     </a>

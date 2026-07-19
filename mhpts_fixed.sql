@@ -13,6 +13,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `roles` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
   `role_name` VARCHAR(50) NOT NULL,
+  `description` VARCHAR(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -30,6 +31,7 @@ CREATE TABLE `users` (
   `first_name` VARCHAR(50) NOT NULL,
   `last_name` VARCHAR(50) NOT NULL,
   `email` VARCHAR(100) NOT NULL UNIQUE,
+  `phone` VARCHAR(20) DEFAULT NULL,
   `password` VARCHAR(255) NOT NULL,
   `role_id` INT(11) NOT NULL,
   `profile_picture` VARCHAR(255) DEFAULT NULL,
@@ -256,6 +258,44 @@ CREATE TABLE `case_assignments` (
   FOREIGN KEY (`counselor_id`) REFERENCES `counselors`(`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- --------------------------------------------------------
+-- 13. Admin Navigation Modules & Role Permissions
+-- --------------------------------------------------------
+CREATE TABLE `modules` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `module_name` VARCHAR(100) NOT NULL,
+  `url` VARCHAR(255) DEFAULT NULL,
+  `module_url` VARCHAR(255) DEFAULT NULL,
+  `parent_id` INT(11) DEFAULT NULL,
+  `action` VARCHAR(30) DEFAULT NULL,
+  `module_index` INT(11) DEFAULT 0,
+  `ismenu` TINYINT(1) DEFAULT 1,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`parent_id`) REFERENCES `modules`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `role_permissions` (
+  `role_id` INT(11) NOT NULL,
+  `module_id` INT(11) NOT NULL,
+  PRIMARY KEY (`role_id`, `module_id`),
+  FOREIGN KEY (`role_id`) REFERENCES `roles`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`module_id`) REFERENCES `modules`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `modules` (`module_name`, `url`, `module_url`, `module_index`, `ismenu`) VALUES
+('Dashboard', 'dashboard.php', 'dashboard.php', 1, 1),
+('Users', 'users.php', 'users.php', 2, 1),
+('Counselors', 'counselors.php', 'counselors.php', 3, 1),
+('Clients', 'clients.php', 'clients.php', 4, 1),
+('Schedules', 'schedules.php', 'schedules.php', 5, 1),
+('Case Assignments', 'case-assignments.php', 'case-assignments.php', 6, 1),
+('Roles', 'roles.php', 'roles.php', 7, 1),
+('Modules', 'modules.php', 'modules.php', 8, 1),
+('Permissions', 'permissions.php', 'permissions.php', 9, 1);
+
+INSERT INTO `role_permissions` (`role_id`, `module_id`)
+SELECT 1, id FROM `modules`;
+
 COMMIT;
 
 -- =============================================
@@ -276,5 +316,4 @@ SELECT 'Bookings', COUNT(*) FROM bookings;
 
 -- Optional: Reset auto-increment if needed
 -- ALTER TABLE users AUTO_INCREMENT = 1;
-
 

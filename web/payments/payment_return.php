@@ -3,7 +3,7 @@
  * payment_return.php - User is redirected here after successful payment
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 requireLogin();
 
 $booking_id = isset($_GET['order_id']) ? (int)$_GET['order_id'] : 0;

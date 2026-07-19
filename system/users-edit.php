@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/init.php';
+requireAdminPermission('users.php');
 $page_title = 'Edit User';
 include __DIR__ . '/layout-header.php';
 

@@ -1,6 +1,6 @@
 <?php
 ob_start();
-include '../../init.php';
+include __DIR__ . '/../../init.php';
 ?>
 
 <section class="py-5 bg-light">

@@ -1,5 +1,5 @@
 <?php
-include '../../init.php';
+include __DIR__ . '/../../init.php';
 $pdo = dbConnect();
 $sql = "
 SELECT b.*, s.service_name
@@ -51,7 +51,7 @@ system/booking/assign.php
 <?php
 
 
-include '../../init.php';
+include __DIR__ . '/../../init.php';
 
 
 $pdo = dbConnect();
@@ -75,7 +75,6 @@ $stmt->execute();
 
 
 echo "Counselor Assigned";
-
 
 
 

@@ -18,8 +18,8 @@ if (isset($_SESSION['USER_EMAIL']) && !isset($_SESSION['email'])) {
     $_SESSION['email'] = $_SESSION['USER_EMAIL'];
 }
 
-include_once 'config.php';
-include_once 'function.php';
+include_once __DIR__ . '/config.php';
+include_once __DIR__ . '/function.php';
 
 // Set Timezone
 date_default_timezone_set('Asia/Colombo');

@@ -3,7 +3,7 @@
  * login.php - Counselor Login Page
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 
 if (isset($_SESSION['user_id'])) {
     header("Location: dashboard.php");

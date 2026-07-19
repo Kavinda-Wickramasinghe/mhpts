@@ -4,18 +4,18 @@
  * MHPTS - Mental Health Support System
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 requireLogin();
 
 // Only Clients can book
 if ($_SESSION['role_id'] != 4) { 
     $_SESSION['flash'] = ['message' => 'Access denied. Only clients can book sessions.', 'type' => 'danger'];
-    header("Location: ../dashboard.php");
+    header('Location: ' . WEB_URL . 'dashboard.php');
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: book-session.php");
+    header('Location: ' . WEB_URL . 'book-session.php');
     exit;
 }
 
@@ -30,7 +30,7 @@ $client_id = $_SESSION['user_id'];
 
 if (empty($counselor_id) || empty($service_id) || empty($booking_date)) {
     $_SESSION['flash'] = ['message' => 'Missing required booking information.', 'type' => 'danger'];
-    header("Location: book-session.php");
+    header('Location: ' . WEB_URL . 'book-session.php');
     exit;
 }
 
@@ -44,13 +44,13 @@ try {
 
     if (!$schedule) {
         $_SESSION['flash'] = ['message' => 'Selected time slot is no longer available.', 'type' => 'danger'];
-        header("Location: book-session.php");
+        header('Location: ' . WEB_URL . 'book-session.php');
         exit;
     }
 
     if ((int)$schedule['counselor_id'] !== $counselor_id || $schedule['schedule_date'] !== $booking_date) {
         $_SESSION['flash'] = ['message' => 'Selected booking details do not match the schedule.', 'type' => 'danger'];
-        header("Location: book-session.php");
+        header('Location: ' . WEB_URL . 'book-session.php');
         exit;
     }
 
@@ -83,12 +83,12 @@ try {
 
     // Success - Redirect to Payment
     $_SESSION['flash'] = ['message' => 'Booking created successfully. Please complete payment.', 'type' => 'success'];
-    header("Location: payments.php?booking_id=" . $booking_id);
+    header('Location: ' . WEB_URL . 'payments/payments.php?booking_id=' . $booking_id);
     exit;
 
 } catch (Exception $e) {
     $_SESSION['flash'] = ['message' => 'Failed to create booking. Please try again.', 'type' => 'danger'];
-    header("Location: book-session.php");
+    header('Location: ' . WEB_URL . 'book-session.php');
     exit;
 }
 ?>

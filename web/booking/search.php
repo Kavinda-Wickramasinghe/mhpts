@@ -4,7 +4,7 @@
 ob_start();
 
 
-include '../../init.php';
+include __DIR__ . '/../../init.php';
 
 
 $pdo = dbConnect();
@@ -241,6 +241,5 @@ if (isset($_POST['search'])) {
         <?php } ?>
     <?php } ?>
 </div>
-
 
 

@@ -14,6 +14,11 @@ if (!defined('ENV')) {
 
 if (!function_exists('mhpts_request_scheme')) {
     function mhpts_request_scheme() {
+        $forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+        if ($forwardedProto !== '') {
+            return strtolower(trim(explode(',', $forwardedProto)[0])) === 'https' ? 'https' : 'http';
+        }
+
         if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
             return 'https';
         }
@@ -32,33 +37,31 @@ if (!function_exists('mhpts_request_host')) {
 
 $requestScheme = mhpts_request_scheme();
 $requestHost = mhpts_request_host();
+$requestAuthority = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
+
+if (getenv('DEV_APP_PORT')) {
+    $requestAuthority = $requestHost . ':' . getenv('DEV_APP_PORT');
+}
+
+if (!defined('APP_URL')) {
+    define('APP_URL', $requestScheme . '://' . $requestAuthority . '/');
+}
 
 // Base URLs
-// Defaults: in development we serve the public site and system on separate ports.
+// Public and admin applications share one host/port. The router maps the public
+// application to / and the administration application to /system/.
 if (!defined('WEB_URL')) {
-    if (getenv('DEV_WEB_PORT')) {
-        define('WEB_URL', $requestScheme . '://' . $requestHost . ':' . getenv('DEV_WEB_PORT') . '/');
-    } elseif (defined('ENV') && ENV === 'development') {
-        define('WEB_URL', $requestScheme . '://' . $requestHost . ':8000/');
-    } else {
-        define('WEB_URL', $requestScheme . '://' . $requestHost . '/mhpts/mhpts_fixed/web/');
-    }
+    define('WEB_URL', APP_URL);
 }
 
 if (!defined('SYS_URL')) {
-    if (getenv('DEV_SYS_PORT')) {
-        define('SYS_URL', $requestScheme . '://' . $requestHost . ':' . getenv('DEV_SYS_PORT') . '/');
-    } elseif (defined('ENV') && ENV === 'development') {
-        define('SYS_URL', $requestScheme . '://' . $requestHost . ':8001/');
-    } else {
-        define('SYS_URL', $requestScheme . '://' . $requestHost . '/mhpts/mhpts_fixed/system/');
-    }
+    define('SYS_URL', APP_URL . 'system/');
 }
 
 // Database Configuration
 define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+define('DB_USER', getenv('MHPTS_DB_USER') ?: 'mhpts');
+define('DB_PASS', getenv('MHPTS_DB_PASS') ?: 'mhpts_local_dev');
 define('DB_NAME', 'mhpts_fixed');   // Make sure this matches your database name
 
 // Error Reporting (Change to 0 in production)

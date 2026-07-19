@@ -4,7 +4,7 @@
  */
 
 ob_start();
-include '../../init.php';
+include __DIR__ . '/../../init.php';
 requireLogin();
 
 // Only Counselors can access this page

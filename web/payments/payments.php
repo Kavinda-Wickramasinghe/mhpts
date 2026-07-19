@@ -3,14 +3,14 @@
  * payments.php - Payment Page for MHPTS
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 requireLogin();  // Only logged-in users can access
 
 $booking_id = isset($_GET['booking_id']) ? (int)$_GET['booking_id'] : 0;
 
 if ($booking_id <= 0) {
     $_SESSION['flash'] = ['message' => 'Invalid Booking ID', 'type' => 'danger'];
-    header("Location: book-session.php");
+    header('Location: ' . WEB_URL . 'book-session.php');
     exit;
 }
 
@@ -38,7 +38,7 @@ $booking = $stmt->fetch();
 
 if (!$booking) {
     $_SESSION['flash'] = ['message' => 'Booking not found or access denied.', 'type' => 'danger'];
-    header("Location: dashboard.php");
+    header('Location: ' . WEB_URL . 'dashboard.php');
     exit;
 }
 
@@ -95,9 +95,9 @@ $hash = strtoupper(md5(
           <form method="post" action="https://sandbox.payhere.lk/pay/checkout" id="payhere-form">
 
             <input type="hidden" name="merchant_id" value="<?= $merchant_id ?>">
-            <input type="hidden" name="return_url" value="<?= base_url('payment/payment_return.php') ?>">
-            <input type="hidden" name="cancel_url" value="<?= base_url('payment/payment_cancel.php') ?>">
-            <input type="hidden" name="notify_url" value="<?= base_url('payment/payment_notify.php') ?>">
+            <input type="hidden" name="return_url" value="<?= base_url('payments/payment_return.php') ?>">
+            <input type="hidden" name="cancel_url" value="<?= base_url('payments/payment_cancel.php') ?>">
+            <input type="hidden" name="notify_url" value="<?= base_url('payments/payment_notify.php') ?>">
 
             <input type="hidden" name="order_id" value="<?= $order_id ?>">
             <input type="hidden" name="items" value="<?= htmlspecialchars($booking['service_name']) ?>">

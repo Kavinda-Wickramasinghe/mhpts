@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/init.php';
+requireAdminPermission('dashboard.php');
 $page_title = 'Dashboard';
 include __DIR__ . '/layout-header.php';
 
@@ -8,7 +9,7 @@ $conn = dbConnect();
 // Get statistics
 $users_count = $conn->query("SELECT COUNT(*) FROM users")->fetchColumn();
 $counselors_count = $conn->query("SELECT COUNT(*) FROM users WHERE role_id = 2")->fetchColumn();
-$clients_count = $conn->query("SELECT COUNT(*) FROM users WHERE role_id = 3")->fetchColumn();
+$clients_count = $conn->query("SELECT COUNT(*) FROM users WHERE role_id = 4")->fetchColumn();
 $roles_count = $conn->query("SELECT COUNT(*) FROM roles")->fetchColumn();
 ?>
 

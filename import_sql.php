@@ -1,9 +1,10 @@
 <?php
-// Simple SQL importer using mysqli to avoid relying on system mysql client
-$host = '127.0.0.1';
-$user = 'root';
-$pass = '';
-$db   = 'mhpts_fixed';
+// Simple SQL importer using the same credentials as the application.
+require_once __DIR__ . '/config.php';
+$host = DB_HOST === 'localhost' ? '127.0.0.1' : DB_HOST;
+$user = DB_USER;
+$pass = DB_PASS;
+$db   = DB_NAME;
 $sqlFile = __DIR__ . DIRECTORY_SEPARATOR . 'mhpts_fixed.sql';
 
 if (!file_exists($sqlFile)) {

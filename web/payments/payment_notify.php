@@ -4,7 +4,7 @@
  * This file is called by PayHere automatically
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     

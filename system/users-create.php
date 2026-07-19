@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/init.php';
+requireAdminPermission('users.php');
 $page_title = 'Create User';
 include __DIR__ . '/layout-header.php';
 
@@ -19,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $phone = trim($_POST['phone'] ?? '');
-    $role_id = (int)($_POST['role_id'] ?? 1);
+    $role_id = (int)($_POST['role_id'] ?? $_GET['role'] ?? 1);
     
     if (!$first_name || !$last_name || !$email || !$password) {
         $error = 'Please fill in all required fields';
@@ -97,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <select class="form-control" name="role_id" required>
                             <option value="">-- Select Role --</option>
                             <?php foreach ($roles as $role): ?>
-                                <option value="<?= $role['id'] ?>"><?= htmlspecialchars($role['role_name']) ?></option>
+                                <option value="<?= $role['id'] ?>" <?= (int)($_GET['role'] ?? 0)===(int)$role['id']?'selected':'' ?>><?= htmlspecialchars($role['role_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

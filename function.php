@@ -78,12 +78,13 @@ function hasPermission($module_url) {
         session_start();
     }
 
-    if (!isset($_SESSION['user_id'])) {
+    $userId = $_SESSION['admin_user_id'] ?? $_SESSION['user_id'] ?? null;
+    if (!$userId) {
         return false;
     }
 
     $conn = dbconnect();
-    $user_id = $_SESSION['user_id'];
+    $user_id = $userId;
 
     // Get user's role
     $stmt = $conn->prepare("SELECT role_id FROM users WHERE id = ?");
@@ -100,11 +101,42 @@ function hasPermission($module_url) {
         FROM role_permissions rp
         JOIN modules m ON m.id = rp.module_id
         WHERE rp.role_id = ? 
-        AND m.url = ?
+        AND (m.url = ? OR m.module_url = ?)
     ");
 
-    $stmt->execute([$role_id, $module_url]);
+    $stmt->execute([$role_id, $module_url, $module_url]);
     return $stmt->fetchColumn() > 0;
+}
+
+function csrf_token() {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field() {
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function verify_csrf() {
+    $token = $_POST['csrf_token'] ?? '';
+    if (!$token || !hash_equals(csrf_token(), $token)) {
+        http_response_code(419);
+        exit('Invalid or expired request token.');
+    }
+}
+
+function isAdmin() {
+    return (int)($_SESSION['admin_role_id'] ?? $_SESSION['role_id'] ?? 0) === 1;
+}
+
+function requireAdminPermission($url) {
+    if (!isAdmin() && !hasPermission($url)) {
+        http_response_code(403);
+        exit('You do not have permission to access this page.');
+    }
 }
 
 /**

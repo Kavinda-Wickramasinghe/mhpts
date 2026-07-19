@@ -3,7 +3,7 @@
  * payment_cancel.php - User cancelled the payment
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 requireLogin();
 
 $_SESSION['flash'] = [
@@ -11,6 +11,6 @@ $_SESSION['flash'] = [
     'type' => 'warning'
 ];
 
-header("Location: ../dashboard.php");
+header('Location: ' . WEB_URL . 'dashboard.php');
 exit;
 ?>

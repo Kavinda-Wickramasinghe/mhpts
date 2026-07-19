@@ -1,6 +1,6 @@
 <?php
 ob_start();
-include '../init.php';
+include __DIR__ . '/../init.php';
 ?>
 
 <!-- ======= About Section ======= -->

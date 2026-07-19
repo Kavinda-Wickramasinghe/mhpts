@@ -25,5 +25,11 @@ if (isset($_SESSION['admin_user_id'])) {
     $stmt = $conn->prepare("SELECT u.*, r.role_name FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?");
     $stmt->execute([$_SESSION['admin_user_id']]);
     $admin_user = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$admin_user || ($admin_user['status'] ?? 'Active') !== 'Active') {
+        session_unset();
+        session_destroy();
+        header('Location: ' . SYS_URL . 'login.php');
+        exit;
+    }
 }
 ?>

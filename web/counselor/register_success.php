@@ -3,7 +3,7 @@
  * register_success.php - Registration Success Page
  */
 
-include '../init.php';
+include __DIR__ . '/../../init.php';
 ?>
 
 <?php include '../layout.php'; ?>

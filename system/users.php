@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/init.php';
+requireAdminPermission('users.php');
 $page_title = 'Users';
 include __DIR__ . '/layout-header.php';
 
@@ -8,8 +9,9 @@ $message = '';
 $error = '';
 
 // Handle delete
-if (isset($_GET['delete']) && isset($_GET['id'])) {
-    $id = (int)$_GET['id'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete'], $_POST['id'])) {
+    verify_csrf();
+    $id = (int)$_POST['id'];
     if ($id !== $_SESSION['admin_user_id']) {
         try {
             $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
@@ -82,9 +84,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <i class="fas fa-edit"></i> Edit
                             </a>
                             <?php if ($user['id'] !== $_SESSION['admin_user_id']): ?>
-                                <a href="?delete=1&id=<?= $user['id'] ?>" class="btn btn-sm" style="background-color: #dc3545; border: none; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; cursor: pointer;" onclick="return confirmDelete('<?= htmlspecialchars($user['first_name']) ?>');">
-                                    <i class="fas fa-trash"></i> Delete
-                                </a>
+                                <form method="post" class="d-inline" onsubmit="return confirmDelete('<?= e($user['first_name']) ?>')"><?= csrf_field() ?><input type="hidden" name="delete" value="1"><input type="hidden" name="id" value="<?= $user['id'] ?>"><button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Delete</button></form>
                             <?php endif; ?>
                         </td>
                     </tr>

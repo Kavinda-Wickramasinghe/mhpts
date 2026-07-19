@@ -1,12 +1,12 @@
 MHPTS Local Setup
 =================
 
-This repository contains a PHP/MySQL application with two separate entry points:
+This repository contains a PHP/MySQL application with two connected areas on one port:
 
 - Public site: `web/`
 - Admin/system site: `system/`
 
-The easiest way to run it locally is with PHP's built-in web server on two ports.
+The easiest way to run it locally is with PHP's built-in web server and the included router.
 
 Requirements
 ------------
@@ -25,11 +25,11 @@ The application expects a database named `mhpts_fixed`.
 Default database settings are defined in [config.php](config.php):
 
 - Host: `localhost`
-- User: `root`
-- Password: empty
+- User: `mhpts`
+- Password: `mhpts_local_dev`
 - Database: `mhpts_fixed`
 
-If your local MySQL setup uses different credentials, update [config.php](config.php) before starting the app.
+Override these with `MHPTS_DB_USER` and `MHPTS_DB_PASS` when needed.
 
 Import the Database
 -------------------
@@ -45,40 +45,33 @@ This script will:
 - create the `mhpts_fixed` database if it does not exist
 - load the schema and seed data from `mhpts_fixed.sql`
 
+For a database created with an older copy of this project, sign in as an
+administrator and open `http://127.0.0.1:8000/system/migrate.php` once. This adds the
+admin module/permission tables and compatibility columns without deleting data.
+
 If the import fails with a connection error, check that MySQL is running and that the credentials in [config.php](config.php) match your local setup.
 
 Run the Application
 -------------------
 
-Start the public site on port `8000`:
+Start the complete application on port `8000` from the project root:
 
 ```bash
-php -S 127.0.0.1:8000 -t web
-```
-
-Start the admin site on port `8001` in a second terminal:
-
-```bash
-php -S 127.0.0.1:8001 -t system
+php -S 127.0.0.1:8000 router.php
 ```
 
 Then open these URLs in your browser:
 
 - Public site: http://127.0.0.1:8000/
-- Admin login: http://127.0.0.1:8001/login.php
+- Admin login: http://127.0.0.1:8000/system/login.php
 
-If you prefer to use different ports, set these environment variables before starting PHP:
-
-- `DEV_WEB_PORT`
-- `DEV_SYS_PORT`
+If you prefer a different port, set `DEV_APP_PORT` and use the same port in the server command:
 
 Example:
 
 ```bash
-export DEV_WEB_PORT=8080
-export DEV_SYS_PORT=8081
-php -S 127.0.0.1:8080 -t web
-php -S 127.0.0.1:8081 -t system
+export DEV_APP_PORT=8080
+php -S 127.0.0.1:8080 router.php
 ```
 
 Login Accounts
@@ -108,17 +101,16 @@ If you want to check that everything is working in order, use this sequence:
 
 1. Start MySQL.
 2. Import the database with `php import_sql.php`.
-3. Start the web server for `web/`.
-4. Start the web server for `system/`.
-5. Open the public homepage.
-6. Log in to the admin panel.
+3. Start the single PHP server with `router.php`.
+4. Open the public homepage.
+5. Log in to the admin panel at `/system/login.php`.
 
 Troubleshooting
 ---------------
 
 - `ERR_CONNECTION_REFUSED` usually means the PHP server is not running on the port you opened.
 - If the public site does not load, confirm that port `8000` is free and that the `php -S` command is still running.
-- If the admin panel does not load, confirm that port `8001` is free.
+- If the admin panel does not load, confirm you included `/system/` in its URL.
 - If you see a database connection error, check MySQL, the database name, and the credentials in [config.php](config.php).
 - If pages still redirect to the wrong host, make sure you are opening the site using the same host and port that the PHP server is listening on.
 
@@ -135,16 +127,15 @@ Project Layout
 Notes
 -----
 
-- The public layout uses root-relative paths, so the PHP server must be started from the project root with `-t web`.
-- The admin area uses a separate server root with `-t system`.
+- The public layout uses root-relative paths and the router serves its assets from `web/`.
+- The router maps `/system/` to the admin area without exposing backup or SQL files.
 - Payment callbacks and redirects are configured through the URL helpers in [config.php](config.php).
 MHPTS local development
 
-Run the public site and admin site on separate PHP built-in servers:
+Run the public site and admin site together:
 
 ```bash
-php -S 127.0.0.1:8000 -t web
-php -S 127.0.0.1:8001 -t system
+php -S 127.0.0.1:8000 router.php
 ```
 
-If you prefer custom ports, set `DEV_WEB_PORT` and `DEV_SYS_PORT` before starting the app.
+If you prefer a custom port, set `DEV_APP_PORT` before starting the app.
