@@ -129,6 +129,9 @@ function verify_csrf() {
 }
 
 function isAdmin() {
+    if (!empty($_SESSION['is_system_admin'])) return true;
+    $roleName = $_SESSION['admin_role'] ?? $_SESSION['role_name'] ?? '';
+    if (strcasecmp((string)$roleName, 'Admin') === 0) return true;
     return (int)($_SESSION['admin_role_id'] ?? $_SESSION['role_id'] ?? 0) === 1;
 }
 

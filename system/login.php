@@ -16,6 +16,7 @@ if (isset($_SESSION['admin_user_id'])) {
 
 // Handle login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $conn = dbConnect();
         $stmt = $conn->prepare("
-            SELECT u.id, u.first_name, u.last_name, u.password, u.role_id, r.role_name 
+            SELECT u.id, u.first_name, u.last_name, u.password, u.role_id, u.status, r.role_name 
             FROM users u
             JOIN roles r ON u.role_id = r.id
             WHERE u.email = :email
@@ -33,12 +34,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute();
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
         
-        if ($user && password_verify($password, $user['password'])) {
+        if ($user && $user['status'] === 'Active' && in_array(strtolower($user['role_name']), ['admin', 'receptionist'], true) && password_verify($password, $user['password'])) {
             // Set session
+            session_regenerate_id(true);
             $_SESSION['admin_user_id'] = $user['id'];
             $_SESSION['admin_name'] = $user['first_name'] . ' ' . $user['last_name'];
             $_SESSION['admin_role'] = $user['role_name'];
             $_SESSION['admin_role_id'] = $user['role_id'];
+            $_SESSION['is_system_admin'] = strcasecmp($user['role_name'], 'Admin') === 0;
             
             header('Location: ' . SYS_URL . 'dashboard.php');
             exit;
@@ -159,6 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
                 
                 <form method="POST">
+                    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label" style="color: var(--secondary-color); font-weight: 600;">Email Address</label>
                         <input type="email" class="form-control" name="email" placeholder="admin@mhpts.com" required>
